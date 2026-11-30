@@ -5,7 +5,8 @@
  *   const t = useTranslations(locale);
  *   t('blog.minRead', { minutes: 5 });
  *
- * Lookup order: your translations[locale] → built-in ui[locale] →
+ * Lookup order: the project's `word` hook (src/config/hooks.ts), if it has
+ * one → your translations[locale] → built-in ui[locale] →
  * your translations[default] → built-in ui[default] → the key itself.
  * Because the key is the last fallback, plain text such as a nav label
  * ('Pricing') can be passed to t() and comes back unchanged.
@@ -13,6 +14,7 @@
 import { defaultLocale, type Locale } from './config';
 import { ui, type UIStrings } from './ui';
 import type { SiteStrings } from './translations/en';
+import { siteHooks } from '@/lib/hooks';
 
 export * from './config';
 export { localizePath, localizeRoute, getAlternates, getLocalizedStaticPaths, withTrailingSlash } from './paths';
@@ -51,6 +53,7 @@ function interpolate(text: string, params?: TranslationParams): string {
 
 export function translate(locale: string, key: TranslationKey, params?: TranslationParams): string {
   const text =
+    siteHooks().word?.(locale, key) ??
     lookup(site[locale], key) ??
     lookup(ui[locale] as Dict, key) ??
     lookup(site[defaultLocale], key) ??

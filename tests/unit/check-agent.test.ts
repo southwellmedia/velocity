@@ -55,6 +55,29 @@ describe('check:agent', () => {
     expect((await check.run(root)).ok).toBe(false);
   });
 
+  it('passes a site whose every page is rendered on demand, and says what it could not scan', async () => {
+    const root = project({ 'dist/server/entry.mjs': 'export {};\n', 'dist/client/_astro/app.js': '' });
+    fs.rmSync(path.join(root, 'dist/index.html'));
+    const result = await check.run(root);
+    expect(result.findings.filter((f: Finding) => f.rule === 'build/missing')).toEqual([]);
+    expect(result.ok).toBe(true);
+    expect(result.notes.join(' ')).toMatch(/rendered on demand/);
+  });
+
+  it('scans the prerendered pages of a build whose home page is rendered on demand', async () => {
+    const root = project({ 'dist/server/entry.mjs': 'export {};\n', 'dist/client/about/index.html': page('<button onclick="go()">Go</button>') });
+    fs.rmSync(path.join(root, 'dist/index.html'));
+    const [f] = await findings(root, 'csp/inline-handler');
+    expect(f.file).toBe('dist/client/about/index.html');
+  });
+
+  it('scans a prerendered page whose route is called dist', async () => {
+    const root = project({ 'dist/server/entry.mjs': 'export {};\n', 'dist/client/dist/index.html': page('<button onclick="go()">Go</button>') });
+    fs.rmSync(path.join(root, 'dist/index.html'));
+    const [f] = await findings(root, 'csp/inline-handler');
+    expect(f.file).toBe('dist/client/dist/index.html');
+  });
+
   it('every finding names the file, the rule in velocity.md and the fix', async () => {
     const root = project({ 'dist/index.html': page('<button onclick="go()">Go</button>') });
     const [f] = await findings(root, 'csp/inline-handler');

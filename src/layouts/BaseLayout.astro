@@ -8,6 +8,7 @@ import { Font } from 'astro:assets';
 import { createWebsiteSchema, createOrganizationSchema } from '@/lib/schema';
 import type { WebSite, Organization, WithContext } from 'schema-dts';
 import siteConfig from '@/config/site.config';
+import { siteHooks } from '@/lib/hooks';
 import InlineScript from '@/components/seo/InlineScript.astro';
 import themeScript from './theme-script.js?raw';
 import speculationRules from './speculation-rules.json?raw';
@@ -62,10 +63,14 @@ const configuredTheme = (siteConfig as { defaultTheme?: string }).defaultTheme;
 const defaultTheme = configuredTheme === 'light' || configuredTheme === 'dark' ? configuredTheme : 'system';
 // Opt-in: projects created before speculation existed have no such field, so read loosely.
 const prerenderLinks = (siteConfig as { speculation?: string }).speculation === 'prerender';
+// What the project adds to <html> and which favicon it names, from its hooks (src/config/hooks.ts).
+const hooks = siteHooks();
+const { lang: _lang, class: _class, 'data-default-theme': _theme, ...documentAttributes } = hooks.documentAttributes?.(Astro) ?? {};
+const favicon = hooks.favicon?.(Astro) ?? { href: siteConfig.branding.favicon.svg, type: 'image/svg+xml' };
 ---
 
 <!doctype html>
-<html lang={getLocaleTag(locale)} class="scroll-smooth" data-default-theme={defaultTheme}>
+<html lang={getLocaleTag(locale)} class="scroll-smooth" data-default-theme={defaultTheme} {...documentAttributes}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -77,7 +82,7 @@ const prerenderLinks = (siteConfig as { speculation?: string }).speculation === 
     {fontVariables.map((cssVariable) => <Font cssVariable={cssVariable} />)}
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href={siteConfig.branding.favicon.svg} />
+    <link rel="icon" type={favicon.type} href={favicon.href} />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={siteConfig.branding.colors.themeColor} />
 

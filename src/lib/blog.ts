@@ -8,6 +8,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { defaultLocale, isValidLocale, type Locale } from '@/i18n/config';
 import { localizeRoute } from '@/i18n/paths';
 import { getReadingTime } from '@/lib/utils';
+import { siteHooks, type PostSummary } from '@/lib/hooks';
 
 export type BlogPost = CollectionEntry<'blog'>;
 
@@ -38,4 +39,22 @@ export async function getPosts(locale: Locale | string = defaultLocale): Promise
     (post) => getPostLocale(post) === locale && (import.meta.env.PROD ? post.data.draft !== true : true),
   );
   return posts.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+}
+
+/**
+ * What the RSS feed and share images need of each post in a locale, newest first: the blog
+ * collection's posts, or the project's own when its `blog` hook says where posts come from
+ * (src/config/hooks.ts).
+ */
+export async function getPostSummaries(locale: Locale | string = defaultLocale): Promise<PostSummary[]> {
+  const source = siteHooks().blog;
+  if (source) return source.summaries(locale);
+  return (await getPosts(locale)).map((post) => ({
+    url: getPostUrl(post),
+    title: post.data.title,
+    description: post.data.description,
+    publishedAt: post.data.publishedAt,
+    author: post.data.author,
+    tags: post.data.tags,
+  }));
 }

@@ -1,5 +1,5 @@
 {
-  "version": "2.7.4",
+  "version": "2.8.0",
   "minCliVersion": "2.0.0",
   "files": {
     "safe": [
@@ -48,6 +48,7 @@
       "src/config/site.config.ts",
       "src/config/consent.config.ts",
       "src/config/collections.ts",
+      "src/config/hooks.ts",
       "src/styles/theme.css",
       "src/components/site/",
       "src/pages/",
@@ -72,6 +73,7 @@
       "src/components/patterns/MediaSlot.astro",
       "src/components/site/",
       "src/config/collections.ts",
+      "src/config/hooks.ts",
       "src/styles/theme.css",
       "src/i18n/locales.mjs",
       "src/i18n/translations/",
@@ -566,6 +568,12 @@
       "toVersion": "2.7.4",
       "title": "Deploys on Cloudflare Workers",
       "description": "`integrations/deploy-target.mjs` now tells the Cloudflare adapter to build prerendered pages in Node, which fixes a build for Cloudflare failing on share images. It needs `@astrojs/cloudflare` 14 or later. Nothing needs doing on other hosts."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.8.0",
+      "title": "Site hooks: change what Velocity's own files do without editing them",
+      "description": "Adds `src/config/hooks.ts`, an empty set of site hooks that upgrades never replace. `BaseLayout`, `SEO.astro`, `src/i18n/index.ts`, the RSS feed and share images now ask these hooks. With none set, every page is exactly as before. If you edited any of those files to change the favicon, `<html>` attributes, page titles, translations or where posts come from, move that change into `src/config/hooks.ts`. `vercel.json` and `netlify.toml` now send `X-Frame-Options: SAMEORIGIN` instead of `DENY`. Nothing needs doing."
     }
   ],
   "scaffold": {

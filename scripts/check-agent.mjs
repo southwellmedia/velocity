@@ -77,16 +77,38 @@ export function walk(root, rel = '', filter = () => true) {
     });
 }
 
+/** Project-relative paths of the built pages under `root`. Nothing is skipped: a route may be called anything, `dist` too. */
+export function builtPages(root, rel = '') {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs)) return [];
+  return fs
+    .readdirSync(abs, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((e) => {
+      const child = rel ? `${rel}/${e.name}` : e.name;
+      return e.isDirectory() ? builtPages(root, child) : child.endsWith('.html') ? [child] : [];
+    });
+}
+
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('base64');
 
-/** Where the static pages are: dist/client with an adapter, dist without. */
+/** Where the static pages are: dist/client with an adapter, dist without. A build with any prerendered page counts. */
 export function findDistDir(root) {
   for (const rel of ['dist/client', 'dist']) {
     if (fs.existsSync(path.join(root, rel, 'index.html'))) return rel;
   }
+  for (const rel of ['dist/client', 'dist']) {
+    const dir = path.join(root, rel);
+    if (fs.existsSync(dir) && builtPages(dir).length > 0) return rel;
+  }
   return undefined;
+}
+
+/** A build with server output and no prerendered page at all: every page is rendered on demand. */
+export function drawnOnRequest(root) {
+  return fs.existsSync(path.join(root, 'dist/server')) && !findDistDir(root);
 }
 
 // ---------------------------------------------------------------------------
@@ -342,7 +364,7 @@ const NON_EXECUTABLE = /^(application\/(ld\+)?json|importmap|text\/template|spec
 export function checkBuild(root, distRel, { keyIsRaw = () => false, defaultLocale = 'en', locales = [defaultLocale] } = {}) {
   const distRoot = path.join(root, distRel);
   const dynamic = serverRoutes(root);
-  const pages = walk(distRoot, '', (f) => f.endsWith('.html'));
+  const pages = builtPages(distRoot);
   const out = [];
   const idsCache = new Map();
   const idsOf = (rel) => {
@@ -765,7 +787,7 @@ export function checkPlaceholders(root, distRel, dicts) {
   if (!distRel) return out;
   const distRoot = path.join(root, distRel);
   const media = mediaPlaceholderPatterns(dicts);
-  for (const page of walk(distRoot, '', (f) => f.endsWith('.html'))) {
+  for (const page of builtPages(distRoot)) {
     const html = fs.readFileSync(path.join(distRoot, page), 'utf8');
     const markup = markupOnly(html);
     const text = [...markup.replace(/<[^>]+>/g, ' ').matchAll(PLACEHOLDER)].map((m) => decode(m[1]));
@@ -836,7 +858,7 @@ export function checkHeadings(root, distRel) {
   if (!distRel) return [];
   const out = [];
   const distRoot = path.join(root, distRel);
-  for (const page of walk(distRoot, '', (f) => f.endsWith('.html'))) {
+  for (const page of builtPages(distRoot)) {
     const html = fs.readFileSync(path.join(distRoot, page), 'utf8');
     const count = [...markupOnly(html).matchAll(/<h1\b/gi)].length;
     if (count < 2) continue;
@@ -865,6 +887,10 @@ export async function run(root, { strict = false } = {}) {
     const build = checkBuild(root, distRel, { keyIsRaw: rawKeyMatcher(dicts, used), defaultLocale: dicts.defaultLocale, locales: dicts.locales });
     findings.push(...build.findings);
     notes.push(`Scanned ${build.pages} built page(s) in ${distRel}/.`);
+  } else if (drawnOnRequest(root)) {
+    // A site whose pages are all rendered on demand (a CMS's live pages) leaves no HTML to scan:
+    // the rules that read source still run, and the ones that read built pages can't.
+    notes.push('Every page is rendered on demand, so there are no built pages to scan: the checks of built HTML (raw keys, CSP, links, placeholders, headings) were skipped. Run the e2e suite against the running site for those.');
   } else {
     findings.push({
       rule: 'build/missing',

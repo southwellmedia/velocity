@@ -213,7 +213,7 @@ Velocity ships with Astro's hash-based CSP **enabled** (`security.csp` in `astro
 - Pages declare extra sources they need at render time with `Astro.csp.insertScriptResource()`. `Analytics.astro` adds the Google hosts only when GA/GTM is configured, and `/search` adds `'wasm-unsafe-eval'` for Pagefind.
 - A page rendered on demand (the 404 on a multilingual site, or a page you mark `prerender = false`) gets the policy as a `Content-Security-Policy` header instead, sent before the page has rendered, so a hash `<InlineScript />` adds while rendering doesn't reach it. `integrations/layout-csp.mjs` therefore puts the hashes of the layout's inline scripts in the config: the theme script, the opt-in speculation rules and the analytics scripts (listed whether or not GA/GTM is set: a hash admits only that exact script). For your own inline script on such a page, add its hash to `security.csp.scriptDirective.hashes`.
 
-Some directives (`frame-ancestors`, `report-uri`) are ignored in a `<meta>` CSP. Velocity sends `X-Frame-Options: DENY` from `vercel.json` and `netlify.toml` instead. CSP is not applied in `astro dev`. Test it with `pnpm build && pnpm preview`.
+Some directives (`frame-ancestors`, `report-uri`) are ignored in a `<meta>` CSP. Velocity sends `X-Frame-Options: SAMEORIGIN` from `vercel.json` and `netlify.toml` instead: no other site may frame your pages, and your own may (an editor showing a page beside its form). CSP is not applied in `astro dev`. Test it with `pnpm build && pnpm preview`.
 
 **Third-party scripts:** add their hosts with `Astro.csp.insertScriptResource('https://cdn.example.com')` in the component that loads them, or globally under `security.csp.scriptDirective.resources`.
 

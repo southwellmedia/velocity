@@ -8,6 +8,7 @@ import JsonLd from '@/components/seo/JsonLd.astro';
 import ArticleHero from '@/components/blog/ArticleHero.astro';
 import ShareButtons from '@/components/blog/ShareButtons.astro';
 import RelatedPosts from '@/components/blog/RelatedPosts.astro';
+import { shareCardPath } from '@/lib/share-card';
 import { getLocale, localizeRoute, useTranslations, type Locale } from '@/i18n';
 import { createBlogPostSchema } from '@/lib/schema';
 
@@ -58,12 +59,11 @@ const fullUrl = new URL(Astro.url.pathname, Astro.site).toString();
 
 // The post as structured data. Its image is the post's own, or the share card
 // generated for this page (the same address SEO.astro uses for og:image).
-const sharePath = Astro.url.pathname.replace(/^\/|\/$/g, '');
 const postSchema = createBlogPostSchema({
   title,
   description,
   url: fullUrl,
-  image: new URL(ogImage ?? `/og/${sharePath}.png`, Astro.site).toString(),
+  image: new URL(ogImage ?? shareCardPath(Astro.url.pathname), Astro.site).toString(),
   datePublished: publishedAt,
   dateModified: updatedAt,
   author: { name: author },

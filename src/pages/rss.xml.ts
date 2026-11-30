@@ -1,5 +1,5 @@
 import { defaultLocale, getLocaleTag } from '@/i18n/config';
-import { getPosts, getPostUrl } from '@/lib/blog';
+import { getPostSummaries } from '@/lib/blog';
 import type { APIContext } from 'astro';
 import siteConfig from '@/config/site.config';
 
@@ -24,25 +24,25 @@ function formatRfc822Date(date: Date): string {
 
 export async function GET(context: APIContext) {
   // Default-locale posts, newest first (drafts are excluded in production)
-  const sortedPosts = await getPosts(defaultLocale);
+  const sortedPosts = await getPostSummaries(defaultLocale);
 
   const site = context.site?.toString() ?? siteConfig.url;
   const siteUrl = site.endsWith('/') ? site.slice(0, -1) : site;
 
   const items = sortedPosts
     .map((post) => {
-      const link = `${siteUrl}${getPostUrl(post)}/`;
-      const categories = post.data.tags
+      const link = `${siteUrl}${post.url}/`;
+      const categories = post.tags
         .map((tag) => `<category>${escapeXml(tag)}</category>`)
         .join('\n        ');
 
       return `    <item>
-      <title>${escapeXml(post.data.title)}</title>
+      <title>${escapeXml(post.title)}</title>
       <link>${link}</link>
       <guid>${link}</guid>
-      <description>${escapeXml(post.data.description)}</description>
-      <pubDate>${formatRfc822Date(post.data.publishedAt)}</pubDate>
-      <author>${escapeXml(post.data.author)}</author>
+      <description>${escapeXml(post.description)}</description>
+      <pubDate>${formatRfc822Date(post.publishedAt)}</pubDate>
+      <author>${escapeXml(post.author)}</author>
       ${categories}
     </item>`;
     })
