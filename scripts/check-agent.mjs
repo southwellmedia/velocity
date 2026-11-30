@@ -77,6 +77,19 @@ export function walk(root, rel = '', filter = () => true) {
     });
 }
 
+/** Project-relative paths of the built pages under `root`. Nothing is skipped: a route may be called anything, `dist` too. */
+export function builtPages(root, rel = '') {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs)) return [];
+  return fs
+    .readdirSync(abs, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((e) => {
+      const child = rel ? `${rel}/${e.name}` : e.name;
+      return e.isDirectory() ? builtPages(root, child) : child.endsWith('.html') ? [child] : [];
+    });
+}
+
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('base64');
@@ -88,7 +101,7 @@ export function findDistDir(root) {
   }
   for (const rel of ['dist/client', 'dist']) {
     const dir = path.join(root, rel);
-    if (fs.existsSync(dir) && walk(dir, '', (f) => f.endsWith('.html')).length > 0) return rel;
+    if (fs.existsSync(dir) && builtPages(dir).length > 0) return rel;
   }
   return undefined;
 }
@@ -351,7 +364,7 @@ const NON_EXECUTABLE = /^(application\/(ld\+)?json|importmap|text\/template|spec
 export function checkBuild(root, distRel, { keyIsRaw = () => false, defaultLocale = 'en', locales = [defaultLocale] } = {}) {
   const distRoot = path.join(root, distRel);
   const dynamic = serverRoutes(root);
-  const pages = walk(distRoot, '', (f) => f.endsWith('.html'));
+  const pages = builtPages(distRoot);
   const out = [];
   const idsCache = new Map();
   const idsOf = (rel) => {
@@ -774,7 +787,7 @@ export function checkPlaceholders(root, distRel, dicts) {
   if (!distRel) return out;
   const distRoot = path.join(root, distRel);
   const media = mediaPlaceholderPatterns(dicts);
-  for (const page of walk(distRoot, '', (f) => f.endsWith('.html'))) {
+  for (const page of builtPages(distRoot)) {
     const html = fs.readFileSync(path.join(distRoot, page), 'utf8');
     const markup = markupOnly(html);
     const text = [...markup.replace(/<[^>]+>/g, ' ').matchAll(PLACEHOLDER)].map((m) => decode(m[1]));
@@ -845,7 +858,7 @@ export function checkHeadings(root, distRel) {
   if (!distRel) return [];
   const out = [];
   const distRoot = path.join(root, distRel);
-  for (const page of walk(distRoot, '', (f) => f.endsWith('.html'))) {
+  for (const page of builtPages(distRoot)) {
     const html = fs.readFileSync(path.join(distRoot, page), 'utf8');
     const count = [...markupOnly(html).matchAll(/<h1\b/gi)].length;
     if (count < 2) continue;
