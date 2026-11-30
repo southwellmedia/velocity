@@ -3,7 +3,8 @@ import { generateOGImage } from '@/lib/og';
 import siteConfig from '@/config/site.config';
 import { routes, type RouteId, type RouteDefinition } from '@/config/nav.config';
 import { defaultLocale, firstTranslation, isValidLocale, locales, localizeRoute, translate } from '@/i18n';
-import { getPosts, getPostUrl } from '@/lib/blog';
+import { getPostSummaries } from '@/lib/blog';
+import { siteHooks } from '@/lib/hooks';
 
 /**
  * Open Graph images, generated at build time for every page URL:
@@ -38,10 +39,11 @@ export const getStaticPaths: GetStaticPaths = async () => {
       })),
   );
 
-  const posts = (await Promise.all(locales.map((locale) => getPosts(locale)))).flat();
+  // Posts read when a page is asked for (the blog hook's onRequest) have no card made at build time.
+  const posts = siteHooks().blog?.onRequest ? [] : (await Promise.all(locales.map((locale) => getPostSummaries(locale)))).flat();
   const postPaths = posts.map((post) => ({
-    params: { slug: ogSlug(getPostUrl(post)) },
-    props: { title: post.data.title, description: post.data.description, type: 'article' as const },
+    params: { slug: ogSlug(post.url) },
+    props: { title: post.title, description: post.description, type: 'article' as const },
   }));
 
   // A slug can only be generated once

@@ -89,6 +89,11 @@ export function findDistDir(root) {
   return undefined;
 }
 
+/** A build with server output and no prerendered home page: every page is rendered on demand. */
+export function drawnOnRequest(root) {
+  return fs.existsSync(path.join(root, 'dist/server')) && !fs.existsSync(path.join(root, 'dist/client/index.html'));
+}
+
 // ---------------------------------------------------------------------------
 // i18n
 
@@ -865,6 +870,10 @@ export async function run(root, { strict = false } = {}) {
     const build = checkBuild(root, distRel, { keyIsRaw: rawKeyMatcher(dicts, used), defaultLocale: dicts.defaultLocale, locales: dicts.locales });
     findings.push(...build.findings);
     notes.push(`Scanned ${build.pages} built page(s) in ${distRel}/.`);
+  } else if (drawnOnRequest(root)) {
+    // A site whose pages are all rendered on demand (a CMS's live pages) leaves no HTML to scan:
+    // the rules that read source still run, and the ones that read built pages can't.
+    notes.push('Every page is rendered on demand, so there are no built pages to scan: the checks of built HTML (raw keys, CSP, links, placeholders, headings) were skipped. Run the e2e suite against the running site for those.');
   } else {
     findings.push({
       rule: 'build/missing',

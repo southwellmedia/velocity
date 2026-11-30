@@ -55,6 +55,15 @@ describe('check:agent', () => {
     expect((await check.run(root)).ok).toBe(false);
   });
 
+  it('passes a site whose every page is rendered on demand, and says what it could not scan', async () => {
+    const root = project({ 'dist/server/entry.mjs': 'export {};\n', 'dist/client/_astro/app.js': '' });
+    fs.rmSync(path.join(root, 'dist/index.html'));
+    const result = await check.run(root);
+    expect(result.findings.filter((f: Finding) => f.rule === 'build/missing')).toEqual([]);
+    expect(result.ok).toBe(true);
+    expect(result.notes.join(' ')).toMatch(/rendered on demand/);
+  });
+
   it('every finding names the file, the rule in velocity.md and the fix', async () => {
     const root = project({ 'dist/index.html': page('<button onclick="go()">Go</button>') });
     const [f] = await findings(root, 'csp/inline-handler');

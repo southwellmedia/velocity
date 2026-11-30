@@ -1,5 +1,6 @@
 ---
 import siteConfig from '@/config/site.config';
+import { siteHooks } from '@/lib/hooks';
 import { isValidLocale } from '@/i18n/config';
 
 interface Props {
@@ -27,7 +28,12 @@ const {
   nofollow = false,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${siteConfig.name}` : siteConfig.name;
+// The project's pageHead hook (src/config/hooks.ts) may say something else; what it leaves out stays the page's.
+const said = (await siteHooks().pageHead?.(Astro, { title, description, noindex })) ?? {};
+const headTitle = said.title ?? title;
+const headDescription = said.description ?? description;
+const headNoindex = said.noindex ?? noindex;
+const pageTitle = said.fullTitle ?? (headTitle ? `${headTitle} — ${siteConfig.name}` : siteConfig.name);
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
@@ -43,7 +49,7 @@ if (image) {
   ogImage = new URL(`/og/${slug}.png`, Astro.site).toString();
 }
 
-const robotsContent = [noindex ? 'noindex' : 'index', nofollow ? 'nofollow' : 'follow'].join(', ');
+const robotsContent = [headNoindex ? 'noindex' : 'index', nofollow ? 'nofollow' : 'follow'].join(', ');
 
 // Normalize BCP-47 locale (e.g. "en") to OG language_TERRITORY format (e.g. "en_US")
 const localeMap: Record<string, string> = {
@@ -71,7 +77,7 @@ const ogImageType = isGeneratedOgImage ? 'image/png' : getImageType(ogImage);
 
 <!-- Primary Meta Tags -->
 <title>{pageTitle}</title>
-<meta name="description" content={description} />
+<meta name="description" content={headDescription} />
 <link rel="canonical" href={canonicalURL.toString()} />
 <meta name="robots" content={robotsContent} />
 
@@ -80,7 +86,7 @@ const ogImageType = isGeneratedOgImage ? 'image/png' : getImageType(ogImage);
 <meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:image" content={ogImage} />
 <meta property="og:url" content={canonicalURL.toString()} />
-<meta property="og:description" content={description} />
+<meta property="og:description" content={headDescription} />
 <meta property="og:site_name" content={siteConfig.name} />
 <meta property="og:locale" content={locale} />
 <meta property="og:image:alt" content={imageAlt || pageTitle} />
@@ -97,7 +103,7 @@ const ogImageType = isGeneratedOgImage ? 'image/png' : getImageType(ogImage);
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={pageTitle} />
-<meta name="twitter:description" content={description} />
+<meta name="twitter:description" content={headDescription} />
 <meta name="twitter:image" content={ogImage} />
 {siteConfig.twitter?.site && <meta name="twitter:site" content={siteConfig.twitter.site} />}
 {siteConfig.twitter?.creator && <meta name="twitter:creator" content={siteConfig.twitter.creator} />}

@@ -209,7 +209,7 @@ describe.each(combos)('scaffold demo=$demo i18n=$i18n components=$components', (
 describe('template extension points', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'velocity-manifest.json'), 'utf8'));
 
-  it.each(['src/styles/theme.css', 'src/config/collections.ts'])('upgrades add %s but never replace it', (file) => {
+  it.each(['src/styles/theme.css', 'src/config/collections.ts', 'src/config/hooks.ts'])('upgrades add %s but never replace it', (file) => {
     expect(fs.existsSync(path.join(process.cwd(), file))).toBe(true);
     expect(manifest.files.protected).toContain(file);
     expect(manifest.files.seed).toContain(file);

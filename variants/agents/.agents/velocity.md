@@ -38,6 +38,7 @@ A lockfile prevents duplicate dev servers. Use `astro dev --ignore-lock` only if
 - `src/lib/blog.ts`: the only place that maps posts to URLs (`getPosts`, `getPostUrl`).
 - `src/lib/schema.ts`: structured data for search engines (schema.org JSON-LD). One helper per kind of thing: `createLocalBusinessSchema`, `createProductSchema`, `createOrganizationSchema`, `createBlogPostSchema`, `createBreadcrumbSchema`, `createFAQSchema`. Render the result with `<JsonLd schema={...} />` from `src/components/seo/JsonLd.astro`.
 - `src/content.config.ts`: Velocity's content collections (Content Layer, `glob()` loaders, Zod from `astro/zod`). Add your own collections (`siteCollections`) and extra blog frontmatter fields (`blogFields`) in `src/config/collections.ts`, which is merged in. Never edit `content.config.ts` to change the blog schema.
+- `src/config/hooks.ts`: site hooks (types in `src/lib/hooks.ts`), how the project changes what Velocity's own files do without editing them: attributes on `<html>`, the favicon, a page's title, description and robots, words asked before the translation files, and where blog posts come from for the feed and share images. Use a hook instead of editing `BaseLayout`, `SEO.astro`, `src/i18n/index.ts`, `src/lib/blog.ts`, `rss.xml.ts` or the share images.
 - `src/styles/tokens/` and `src/styles/themes/`: design tokens (OKLCH). `src/styles/theme.css` picks the active theme.
 - `integrations/`: local Astro integrations for deploy target detection and the Pagefind search index.
 - `component-registry.json`: reference list of the components Velocity ships, including ones not installed here. You don't need to add your own components to it.
@@ -50,7 +51,7 @@ If `.agents/site.md` exists, read it before changing pages, copy or styles: it r
 
 `create-velocity-astro upgrade` follows `velocity-manifest.json → files`. Check it before making a change you want to keep.
 
-- **Yours, never overwritten:** `src/components/site/`, `src/styles/theme.css`, `src/config/collections.ts`, `src/views/`, `src/pages/`, `src/content/`, `src/assets/`, `src/config/nav.config.ts`, `src/config/site.config.ts`, `src/components/patterns/`, `src/i18n/translations/`, `src/i18n/locales.mjs`, `src/actions/`, `tests/`, `astro.config.mjs`.
+- **Yours, never overwritten:** `src/components/site/`, `src/styles/theme.css`, `src/config/collections.ts`, `src/config/hooks.ts`, `src/views/`, `src/pages/`, `src/content/`, `src/assets/`, `src/config/nav.config.ts`, `src/config/site.config.ts`, `src/components/patterns/`, `src/i18n/translations/`, `src/i18n/locales.mjs`, `src/actions/`, `tests/`, `astro.config.mjs`.
 - **Velocity's, overwritten on upgrade:** `src/components/ui/`, `src/components/blocks/`, `src/components/layout/`, `src/layouts/`, `src/lib/`, `src/styles/tokens/`, `src/styles/themes/`, `src/styles/global.css`, `src/i18n/ui.ts`, `src/content.config.ts`, `integrations/`. Edited files are saved to `.velocity-backup/` first, but the edits must then be reapplied by hand.
 
 `npm run check:agent` warns when a Velocity-owned file differs from `.velocity/baseline.json`, which records those files as scaffolded or last upgraded.
