@@ -81,17 +81,21 @@ const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('base64');
 
-/** Where the static pages are: dist/client with an adapter, dist without. */
+/** Where the static pages are: dist/client with an adapter, dist without. A build with any prerendered page counts. */
 export function findDistDir(root) {
   for (const rel of ['dist/client', 'dist']) {
     if (fs.existsSync(path.join(root, rel, 'index.html'))) return rel;
   }
+  for (const rel of ['dist/client', 'dist']) {
+    const dir = path.join(root, rel);
+    if (fs.existsSync(dir) && walk(dir, '', (f) => f.endsWith('.html')).length > 0) return rel;
+  }
   return undefined;
 }
 
-/** A build with server output and no prerendered home page: every page is rendered on demand. */
+/** A build with server output and no prerendered page at all: every page is rendered on demand. */
 export function drawnOnRequest(root) {
-  return fs.existsSync(path.join(root, 'dist/server')) && !fs.existsSync(path.join(root, 'dist/client/index.html'));
+  return fs.existsSync(path.join(root, 'dist/server')) && !findDistDir(root);
 }
 
 // ---------------------------------------------------------------------------

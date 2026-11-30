@@ -2,9 +2,10 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { generateOGImage } from '@/lib/og';
 import siteConfig from '@/config/site.config';
 import { routes, type RouteId, type RouteDefinition } from '@/config/nav.config';
-import { defaultLocale, firstTranslation, isValidLocale, locales, localizeRoute, translate } from '@/i18n';
+import { defaultLocale, firstTranslation, locales, localizeRoute, translate } from '@/i18n';
 import { getPostSummaries } from '@/lib/blog';
 import { siteHooks } from '@/lib/hooks';
+import { shareCardSlug as ogSlug } from '@/lib/share-card';
 
 /**
  * Open Graph images, generated at build time for every page URL:
@@ -15,12 +16,6 @@ import { siteHooks } from '@/lib/hooks';
  * for a locale's home page), so this route and SEO.astro must stay in sync.
  */
 
-/** OG slug for a page path: '/' → 'index', '/es' → 'es/index', '/es/blog' → 'es/blog' */
-function ogSlug(path: string): string {
-  const clean = path.replace(/^\/|\/$/g, '');
-  if (!clean) return 'index';
-  return isValidLocale(clean) ? `${clean}/index` : clean;
-}
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const routeDefs: Record<string, RouteDefinition> = routes;

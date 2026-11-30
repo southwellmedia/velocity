@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import hooks from '@/config/hooks';
 import { translate } from '@/i18n';
 import { siteHooks } from '@/lib/hooks';
+import { shareCardPath } from '@/lib/share-card';
 
 // The project's own hooks (src/config/hooks.ts) are replaced by an empty set, which a test fills and empties again.
 vi.mock('@/config/hooks', () => ({ default: {} }));
@@ -30,5 +31,14 @@ describe('site hooks', () => {
     const { getPostSummaries } = await import('@/lib/blog');
     expect(await getPostSummaries('en')).toEqual([post]);
     expect(await getPostSummaries('es')).toEqual([]);
+  });
+
+  it('names the blog share card for a post read on request, which has no card of its own', () => {
+    expect(shareCardPath('/blog/hello/')).toBe('/og/blog/hello.png');
+    set.blog = { summaries: async () => [], onRequest: true };
+    expect(shareCardPath('/blog/hello/')).toBe('/og/blog.png');
+    expect(shareCardPath('/blog/')).toBe('/og/blog.png');
+    expect(shareCardPath('/')).toBe('/og/index.png');
+    expect(shareCardPath('/about/')).toBe('/og/about.png');
   });
 });
