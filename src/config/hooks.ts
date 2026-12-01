@@ -9,8 +9,12 @@
  *     documentAttributes: () => ({ 'data-season': 'winter' }),
  *   };
  */
+import { SITE_NOINDEX } from 'astro:env/server';
 import type { SiteHooks } from '@/lib/hooks';
 
-const hooks: SiteHooks = {};
+const hooks: SiteHooks = {
+  // SITE_NOINDEX=true keeps a copy of the site (a demo, a staging site) out of search results.
+  ...(SITE_NOINDEX && { pageHead: () => ({ noindex: true }) }),
+};
 
 export default hooks;
