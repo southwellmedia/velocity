@@ -1,5 +1,5 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "minCliVersion": "2.0.0",
   "files": {
     "safe": [
@@ -87,9 +87,9 @@
   },
   "dependencies": {
     "update": {
-      "astro": "7.4.5",
-      "@astrojs/mdx": "8.1.2",
-      "@astrojs/react": "7.1.2",
+      "astro": "7.5.0",
+      "@astrojs/mdx": "8.2.0",
+      "@astrojs/react": "7.1.10",
       "@astrojs/sitemap": "^3.7.4",
       "@astrojs/check": "0.9.12",
       "@tailwindcss/vite": "^4.3.4",
@@ -127,9 +127,9 @@
     "add": {
       "class-variance-authority": "^0.7.1",
       "lucide": "^1.70.0",
-      "@astrojs/node": "11.1.9",
-      "@astrojs/vercel": "11.0.18",
-      "@astrojs/netlify": "8.2.11",
+      "@astrojs/node": "11.2.0",
+      "@astrojs/vercel": "12.0.1",
+      "@astrojs/netlify": "8.2.15",
       "@tailwindcss/typography": "^0.5.20"
     },
     "addDev": {
@@ -574,6 +574,12 @@
       "toVersion": "2.8.0",
       "title": "Site hooks: change what Velocity's own files do without editing them",
       "description": "Adds `src/config/hooks.ts`, an empty set of site hooks that upgrades never replace. `BaseLayout`, `SEO.astro`, `src/i18n/index.ts`, the RSS feed and share images now ask these hooks. With none set, every page is exactly as before. If you edited any of those files to change the favicon, `<html>` attributes, page titles, translations or where posts come from, move that change into `src/config/hooks.ts`. `vercel.json` and `netlify.toml` now send `X-Frame-Options: SAMEORIGIN` instead of `DENY`. Nothing needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.9.0",
+      "title": "Astro 7.5",
+      "description": "Updates Astro to 7.5.0 and its adapters. Nothing needs doing.\n\nOn Vercel, `@astrojs/vercel` 12 runs functions on Node.js 26 when the build runs on Node.js 26. An open `engines.node` range such as `>=22` can cause that. To stay on Node.js 24, set `\"engines\": { \"node\": \"24.x\" }`."
     }
   ],
   "scaffold": {
