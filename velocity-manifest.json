@@ -87,9 +87,9 @@
   },
   "dependencies": {
     "update": {
-      "astro": "7.4.5",
-      "@astrojs/mdx": "8.1.2",
-      "@astrojs/react": "7.1.2",
+      "astro": "7.5.0",
+      "@astrojs/mdx": "8.2.0",
+      "@astrojs/react": "7.1.10",
       "@astrojs/sitemap": "^3.7.4",
       "@astrojs/check": "0.9.12",
       "@tailwindcss/vite": "^4.3.4",
@@ -127,9 +127,9 @@
     "add": {
       "class-variance-authority": "^0.7.1",
       "lucide": "^1.70.0",
-      "@astrojs/node": "11.1.9",
-      "@astrojs/vercel": "11.0.18",
-      "@astrojs/netlify": "8.2.11",
+      "@astrojs/node": "11.2.0",
+      "@astrojs/vercel": "12.0.1",
+      "@astrojs/netlify": "8.2.15",
       "@tailwindcss/typography": "^0.5.20"
     },
     "addDev": {
