@@ -198,7 +198,7 @@ Every page is prerendered. A server adapter is still included because Astro Acti
 
 Force a target with `DEPLOY_TARGET=node|vercel|netlify|cloudflare`. With the Node adapter, run the server with `node dist/server/entry.mjs`.
 
-**Build once, run anywhere:** the build holds no paths of the machine that made it (Astro 7.5), so you can build in CI, copy `dist/` to a server with `node_modules/` beside it, and start it there with `node dist/server/entry.mjs`. A cached `dist/` can also be reused when the CI checkout moves.
+**Build once, run anywhere:** the build holds no paths of the machine that made it (Astro 7.5), so you can build in CI, copy `dist/` to a server with `node_modules/` beside it, and start it there with `node dist/server/entry.mjs`. A cached `dist/` can also be reused when the CI checkout moves. The server doesn't read `.env` by itself: set `CONTACT_FORM_ENDPOINT`, `NEWSLETTER_ENDPOINT` and `NEWSLETTER_API_KEY` in its environment, or copy `.env` too and start it with `node --env-file=.env dist/server/entry.mjs`.
 
 **Cloudflare Workers:** `pnpm add @astrojs/cloudflare` and `pnpm add -D wrangler`, name the Worker in `wrangler.toml`, then `DEPLOY_TARGET=cloudflare pnpm build` and `pnpm wrangler deploy`. Pages are built in Node and served as static files; only the form Actions run as a Worker.
 
