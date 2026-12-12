@@ -201,7 +201,7 @@ CVA definitions from `input.variants.ts`.
 import Input from '@/components/ui/form/Input/Input.astro';
 ---
 
-<Input name="email" type="email" label="Email" hint="We never share it." leadingIcon="mail" required />
+<Input class="w-full max-w-xs" name="email" type="email" label="Email" placeholder="you@example.com" hint="We never share it." leadingIcon="mail" required />
 ```
 
 ### Use instead
@@ -249,7 +249,14 @@ CVA definitions from `textarea.variants.ts`.
 import Textarea from '@/components/ui/form/Textarea/Textarea.astro';
 ---
 
-<Textarea name="message" label="Message" rows={6} error="Please enter a message." />
+<Textarea
+  class="w-full max-w-sm"
+  name="message"
+  label="Message"
+  rows={4}
+  placeholder="Tell us about your project"
+  hint="A few lines is plenty. We reply within a day."
+/>
 ```
 
 ## Select
@@ -303,12 +310,15 @@ import Select from '@/components/ui/form/Select/Select.astro';
 ---
 
 <Select
+  class="w-full max-w-xs"
   name="plan"
   label="Plan"
   placeholder="Choose a plan"
+  hint="You can change plans at any time."
   options={[
-    { value: 'starter', label: 'Starter' },
-    { value: 'pro', label: 'Pro' },
+    { value: 'starter', label: 'Starter, free' },
+    { value: 'pro', label: 'Pro, $29 a month' },
+    { value: 'team', label: 'Team, $79 a month' },
   ]}
 />
 ```
@@ -356,11 +366,12 @@ CVA definitions from `checkbox.variants.ts`.
 import Checkbox from '@/components/ui/form/Checkbox/Checkbox.astro';
 ---
 
-<Checkbox name="updates" label="Send me product updates" description="You can unsubscribe at any time." />
-
-<Checkbox name="terms" required>
-  I agree to the <a href="/terms" class="underline">terms</a>
-</Checkbox>
+<div class="grid gap-4">
+  <Checkbox name="updates" label="Send me product updates" description="One email a month. Unsubscribe at any time." checked />
+  <Checkbox name="terms" required>
+    I agree to the <a href="/terms" class="underline underline-offset-2">terms</a>
+  </Checkbox>
+</div>
 ```
 
 ### Use instead
@@ -415,11 +426,13 @@ import Radio from '@/components/ui/form/Radio/Radio.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 ---
 
-<fieldset class="space-y-3">
-  <legend class="text-sm font-medium">Billing</legend>
-  <Radio name="billing" value="monthly" label="Monthly" checked />
-  <Radio name="billing" value="yearly" label="Yearly" description="Two months free" variant="card">
-    <Icon slot="media" name="calendar" />
+<fieldset class="grid w-full max-w-sm gap-3">
+  <legend class="mb-3 text-sm font-medium">Billing</legend>
+  <Radio name="billing" value="monthly" label="Monthly" description="$29 a month, cancel any time" variant="card" checked>
+    <Icon slot="media" name="calendar-days" />
+  </Radio>
+  <Radio name="billing" value="yearly" label="Yearly" description="$290 a year, two months free" variant="card">
+    <Icon slot="media" name="calendar-check" />
   </Radio>
 </fieldset>
 ```
@@ -677,8 +690,13 @@ CVA definitions from `avatar.variants.ts`.
 import Avatar from '@/components/ui/data-display/Avatar/Avatar.astro';
 ---
 
-<Avatar src="/avatars/ada.jpg" alt="Ada Lovelace" size="lg" />
-<Avatar fallback="GH" size="sm" />
+<div class="flex items-center gap-3">
+  <Avatar fallback="AR" alt="Ana Ruiz" />
+  <div>
+    <p class="text-sm font-medium">Ana Ruiz</p>
+    <p class="text-foreground-muted text-sm">ana@example.com</p>
+  </div>
+</div>
 ```
 
 ### Use instead
@@ -723,12 +741,14 @@ import AvatarGroup from '@/components/ui/data-display/AvatarGroup/AvatarGroup.as
 ---
 
 <AvatarGroup
-  max={3}
+  max={4}
   avatars={[
-    { src: '/avatars/ada.jpg', alt: 'Ada Lovelace' },
-    { alt: 'Grace Hopper' },
-    { fallback: 'AT' },
-    { alt: 'Alan Kay' },
+    { fallback: 'AR', alt: 'Ana Ruiz' },
+    { fallback: 'SL', alt: 'Sam Lee' },
+    { fallback: 'PN', alt: 'Priya Natarajan' },
+    { fallback: 'JB', alt: 'Jordan Blake' },
+    { fallback: 'MK', alt: 'Mia Kim' },
+    { fallback: 'TO', alt: 'Tomás Ortiz' },
   ]}
 />
 ```
@@ -968,10 +988,11 @@ import Card from '@/components/ui/data-display/Card/Card.astro';
 ---
 
 <Carousel label="Customer stories" perView={3}>
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-  <Card>Four</Card>
+  <Card><p class="text-foreground text-sm font-medium">Oakhaven Realty</p><p class="text-foreground-muted mt-1 text-sm">Listings went live in a week.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Plinth Studio</p><p class="text-foreground-muted mt-1 text-sm">A 100 Lighthouse score on every page.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Northline Clinic</p><p class="text-foreground-muted mt-1 text-sm">Bookings up a third since launch.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Halcyon Travel</p><p class="text-foreground-muted mt-1 text-sm">Three languages from one site.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Kestrel Coffee</p><p class="text-foreground-muted mt-1 text-sm">The team edits the menu daily.</p></Card>
 </Carousel>
 ```
 
@@ -1357,9 +1378,19 @@ interface Tab {
 import Tabs from '@/components/ui/overlay/Tabs/Tabs.astro';
 ---
 
-<Tabs tabs={[{ id: 'overview', label: 'Overview' }, { id: 'pricing', label: 'Pricing' }]}>
-  <div data-tab-content="overview">Overview content</div>
-  <div data-tab-content="pricing">Pricing content</div>
+<Tabs tabs={[{ id: 'overview', label: 'Overview' }, { id: 'pricing', label: 'Pricing' }, { id: 'faq', label: 'FAQ' }]}>
+  <div data-tab-content="overview">
+    <p class="text-foreground font-medium">A site that's fast from the first page.</p>
+    <p class="text-foreground-muted mt-1 text-sm">Static pages, translated routes and an accessible design system, ready to deploy.</p>
+  </div>
+  <div data-tab-content="pricing">
+    <p class="text-foreground font-medium">Free and MIT licensed.</p>
+    <p class="text-foreground-muted mt-1 text-sm">Premium templates start at $49.</p>
+  </div>
+  <div data-tab-content="faq">
+    <p class="text-foreground font-medium">Can I use it for client work?</p>
+    <p class="text-foreground-muted mt-1 text-sm">Yes, on as many sites as you like.</p>
+  </div>
 </Tabs>
 ```
 
@@ -1409,12 +1440,23 @@ import VerticalTabs from '@/components/ui/overlay/VerticalTabs/VerticalTabs.astr
 <VerticalTabs
   mobileVariant="sheet"
   tabs={[
-    { id: 'account', label: 'Account', description: 'Profile and email', icon: 'settings' },
+    { id: 'account', label: 'Account', description: 'Profile and email', icon: 'user' },
     { id: 'security', label: 'Security', description: 'Password and 2FA', icon: 'shield' },
+    { id: 'billing', label: 'Billing', description: 'Plan and invoices', icon: 'credit-card' },
   ]}
 >
-  <div data-tab-content="account">Account settings</div>
-  <div data-tab-content="security">Security settings</div>
+  <div data-tab-content="account" class="space-y-1">
+    <h3 class="font-medium">Account</h3>
+    <p class="text-foreground-muted text-sm">Your name, email and the language the dashboard speaks.</p>
+  </div>
+  <div data-tab-content="security" class="space-y-1">
+    <h3 class="font-medium">Security</h3>
+    <p class="text-foreground-muted text-sm">Change your password and turn on two-factor sign-in.</p>
+  </div>
+  <div data-tab-content="billing" class="space-y-1">
+    <h3 class="font-medium">Billing</h3>
+    <p class="text-foreground-muted text-sm">You are on Pro, renewing on 1 January.</p>
+  </div>
 </VerticalTabs>
 ```
 
@@ -1521,8 +1563,15 @@ CVA definitions from `separator.variants.ts`.
 import Separator from '@/components/ui/layout/Separator/Separator.astro';
 ---
 
-<Separator label="or" />
-<div class="flex h-6 items-center gap-3">Docs <Separator orientation="vertical" /> Blog</div>
+<div class="w-full max-w-xs">
+  <p class="text-foreground text-sm font-medium">Velocity UI</p>
+  <p class="text-foreground-muted text-sm">Components for Astro.</p>
+  <Separator class="my-4" />
+  <div class="text-foreground flex h-5 items-center gap-4 text-sm">
+    Docs <Separator orientation="vertical" /> Components <Separator orientation="vertical" /> Blog
+  </div>
+  <Separator label="or" class="my-4" />
+</div>
 ```
 
 ### Use instead
@@ -1751,6 +1800,7 @@ Row of overlapping avatar circles (images or placeholders) next to a short trust
 
 - **Import:** `import SocialProof from '@/components/ui/marketing/SocialProof/SocialProof.astro';`
 - **Registry id:** `social-proof` · **Category:** UI Components / Marketing
+- **Uses:** Icon
 - **Files:** `src/components/ui/marketing/SocialProof/SocialProof.astro`, `src/components/ui/marketing/SocialProof/index.ts`
 
 ### Props
@@ -1759,6 +1809,7 @@ Row of overlapping avatar circles (images or placeholders) next to a short trust
 |------|------|---------|----------|-------|
 | `avatars` | `string[]` |  |  | Array of avatar image URLs (if not provided, shows placeholder circles) |
 | `avatarCount` | `number` | `3` |  | Number of placeholder circles to display (only used when avatars not provided) |
+| `initials` | `string[]` |  |  | Initials for the circles, when there are no images |
 | `text` | `string` |  | yes | Trust indicator text |
 | `size` | `'sm' \| 'md'` | `'sm'` |  | Size of avatars |
 | `class` | `string` |  |  | Additional CSS classes |
@@ -1770,7 +1821,7 @@ Row of overlapping avatar circles (images or placeholders) next to a short trust
 import SocialProof from '@/components/ui/marketing/SocialProof/SocialProof.astro';
 ---
 
-<SocialProof text="Trusted by 2,000+ teams" avatarCount={4} size="md" />
+<SocialProof text="Trusted by 2,000+ teams" initials={['AR', 'SL', 'PN', 'JB']} size="md" />
 ```
 
 ### Use instead
@@ -1975,9 +2026,17 @@ Label, hint, error and required marker around a custom control passed in the inp
 import FormField from '@/components/patterns/FormField.astro';
 ---
 
-<FormField label="Favorite color" for="color" hint="Pick any color." required>
-  <input slot="input" id="color" type="color" name="color" aria-describedby="color-hint" class="h-10 w-16 rounded-md border border-border" />
-</FormField>
+<div class="grid w-full max-w-sm gap-5">
+  <FormField label="Site address" for="subdomain" error="That address is taken. Try another." required>
+    <div slot="input" class="border-destructive bg-background focus-within:ring-ring flex h-10 overflow-hidden rounded-lg border text-sm focus-within:ring-2">
+      <input id="subdomain" name="subdomain" value="northline" aria-invalid="true" aria-describedby="subdomain-error" class="min-w-0 flex-1 bg-transparent px-3 outline-none" />
+      <span class="bg-background-secondary text-foreground-muted border-border flex items-center border-l px-3">.velocity.site</span>
+    </div>
+  </FormField>
+  <FormField label="Launch date" for="launch" hint="We'll have a preview ready a week before.">
+    <input slot="input" id="launch" type="date" name="launch" value="2027-02-01" aria-describedby="launch-hint" class="border-border bg-background text-foreground focus-visible:ring-ring h-10 w-full rounded-lg border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none" />
+  </FormField>
+</div>
 ```
 
 ### Use instead
@@ -2540,7 +2599,7 @@ Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a l
 import MediaSlot from '@/components/patterns/MediaSlot.astro';
 ---
 
-<MediaSlot photo="team" alt="Our team outside the office" label="Team photo" ratio="4/3" />
+<MediaSlot photo="team" alt="Our team outside the office" label="Team photo" ratio="4/3" class="w-80 rounded-lg" />
 ```
 
 ### Use instead
@@ -3577,10 +3636,13 @@ Also accepts: `HTMLAttributes<'label'>`.
 ```astro
 ---
 import Label from '@/components/ui/form/Label/Label.astro';
+import Input from '@/components/ui/form/Input/Input.astro';
 ---
 
-<Label for="company" required>Company</Label>
-<input id="company" name="company" required />
+<div class="grid w-full max-w-xs gap-1.5">
+  <Label for="company" required>Company</Label>
+  <Input id="company" name="company" placeholder="Acme Inc." required />
+</div>
 ```
 
 ### Use instead
@@ -3731,8 +3793,12 @@ CVA definitions from `toggle.variants.ts`.
 import Toggle from '@/components/ui/form/Toggle/Toggle.astro';
 ---
 
-<Toggle label="Bold" icon="bold" iconOnly />
-<Toggle name="open" value="1" variant="outline">Open now</Toggle>
+<div class="border-border flex items-center gap-1 rounded-lg border p-1">
+  <Toggle label="Bold" icon="bold" iconOnly pressed />
+  <Toggle label="Italic" icon="italic" iconOnly />
+  <Toggle label="Underline" icon="underline" iconOnly />
+</div>
+<Toggle name="open" value="1" variant="outline" icon="clock">Open now</Toggle>
 ```
 
 ### Use instead
@@ -3954,9 +4020,9 @@ Preview card that opens while a link is hovered or focused (after a pause), stay
 import HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';
 ---
 
-<p>Designed by{' '}
+<p class="text-sm">Designed by{' '}
   <HoverCard>
-    <a slot="trigger" href="/team/ana">Ana Ruiz</a>
+    <a slot="trigger" href="/team/ana" class="font-medium underline decoration-border underline-offset-4 hover:decoration-current">Ana Ruiz</a>
     <span class="block font-medium">Ana Ruiz</span>
     <span class="text-foreground-muted block text-sm">Lead designer, 9 years at the studio.</span>
   </HoverCard>

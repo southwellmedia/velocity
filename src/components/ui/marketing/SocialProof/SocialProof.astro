@@ -1,8 +1,10 @@
 ---
 /**
  * SocialProof Component
- * Displays avatar circles with supporting trust text
+ * Displays avatar circles with supporting trust text. Without images, each
+ * circle shows initials (`initials`) or a person icon on a soft tint.
  */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import { cn } from '@/lib/cn';
 
 interface Props {
@@ -10,6 +12,8 @@ interface Props {
   avatars?: string[];
   /** Number of placeholder circles to display (only used when avatars not provided) */
   avatarCount?: number;
+  /** Initials for the circles, when there are no images */
+  initials?: string[];
   /** Trust indicator text */
   text: string;
   /** Size of avatars */
@@ -21,6 +25,7 @@ interface Props {
 const {
   avatars,
   avatarCount = 3,
+  initials,
   text,
   size = 'sm',
   class: className,
@@ -32,11 +37,17 @@ const sizes = {
 };
 
 // Use provided avatars or generate placeholder array
-const displayAvatars = avatars || Array.from({ length: avatarCount }, () => null);
+const displayAvatars = avatars || Array.from({ length: initials?.length || avatarCount }, () => null);
+const tints = [
+  'bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-100',
+  'bg-secondary text-foreground',
+  'bg-brand-200 text-brand-900 dark:bg-brand-800 dark:text-brand-50',
+  'bg-muted text-foreground-secondary',
+];
 ---
 
-<div class={cn('flex items-center gap-4 text-sm text-foreground-subtle', className)}>
-  <div class="flex -space-x-2" role="img" aria-label={`${displayAvatars.length} contributors`}>
+<div class={cn('flex items-center gap-4 text-sm text-foreground-muted', className)}>
+  <div class="flex -space-x-2" aria-hidden="true">
     {displayAvatars.map((src, i) => (
       src ? (
         <img
@@ -52,13 +63,12 @@ const displayAvatars = avatars || Array.from({ length: avatarCount }, () => null
       ) : (
         <div
           class={cn(
-            'flex items-center justify-center rounded-full border-2 font-bold',
-            'border-background bg-border text-foreground-muted',
+            'flex items-center justify-center rounded-full border-2 border-background font-semibold',
+            tints[i % tints.length],
             sizes[size]
           )}
-          aria-hidden="true"
         >
-          {i === displayAvatars.length - 1 ? '+' : ''}
+          {initials?.[i] ?? <Icon name="user" size="xs" />}
         </div>
       )
     ))}

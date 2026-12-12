@@ -11,9 +11,9 @@ export const selectVariants = cva(
   {
     variants: {
       size: {
-        sm: 'h-8 px-3 text-sm',
-        md: 'h-10 px-4 text-sm',
-        lg: 'h-12 px-4 text-base',
+        sm: 'h-8 pl-3 pr-9 text-sm',
+        md: 'h-10 pl-4 pr-10 text-sm',
+        lg: 'h-12 pl-4 pr-11 text-base',
       },
     },
     defaultVariants: {

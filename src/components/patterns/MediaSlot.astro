@@ -103,11 +103,8 @@ const name = label ?? t('media.photo');
 </div>
 
 <style>
-  /* A placeholder that reads as a picture to come: a soft wash with a fine grid. */
+  /* A placeholder that reads as a picture to come: a quiet, neutral wash. */
   .media-placeholder {
-    background:
-      linear-gradient(to right, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
-      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
-      linear-gradient(135deg, var(--background-secondary), color-mix(in oklch, var(--brand-500) 8%, var(--background-secondary)));
+    background: linear-gradient(160deg, var(--background-secondary), color-mix(in oklch, var(--foreground) 6%, var(--background-secondary)));
   }
 </style>

@@ -3,8 +3,8 @@
  * VerticalTabs Component (Astro)
  *
  * Responsive vertical tabs with:
- * - Desktop (lg+): Vertical sidebar with tabs on left, content on right
- * - Mobile (< lg): Select dropdown to choose tabs, full-width content below
+ * - Wide container (42rem+): Vertical sidebar with tabs on left, content on right
+ * - Narrow container: Select dropdown to choose tabs, full-width content below
  *
  * Usage:
  * <VerticalTabs tabs={[
@@ -42,14 +42,14 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
 ---
 
 <div
-  class={cn('w-full', className)}
+  class={cn('@container w-full', className)}
   data-vtabs
   data-default={defaultValue}
   data-component-id={componentId}
   data-mobile-variant={mobileVariant}
 >
   <!-- Mobile: Custom Dropdown -->
-  <div class="lg:hidden mb-6" data-vtab-dropdown-container>
+  <div class="@2xl:hidden mb-6" data-vtab-dropdown-container>
     <div class="relative">
       <!-- Trigger Button -->
       <button
@@ -314,15 +314,15 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
   </div>
 
   <!-- Mobile: Content Area -->
-  <div class="lg:hidden vtabs-content-mobile">
+  <div class="@2xl:hidden vtabs-content-mobile">
     <slot />
   </div>
 
   <!-- Desktop: Vertical Tabs Layout -->
-  <div class="hidden lg:grid lg:grid-cols-12 lg:gap-8">
+  <div class="hidden @2xl:grid @2xl:grid-cols-12 @2xl:gap-8">
     <!-- Tab List Sidebar -->
     <div
-      class="lg:col-span-4 flex flex-col gap-1"
+      class="@2xl:col-span-4 flex flex-col gap-1"
       role="tablist"
       aria-orientation="vertical"
       aria-label={t('a11y.tabs')}
@@ -383,7 +383,7 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
     </div>
 
     <!-- Desktop: Content Area -->
-    <div class="lg:col-span-8 vtabs-content-desktop">
+    <div class="@2xl:col-span-8 vtabs-content-desktop">
       <slot />
     </div>
   </div>

@@ -149,7 +149,7 @@
         "Use Input with label/hint/error instead of wrapping it in FormField; it already wires ids and aria-describedby.",
         "Use PasswordInput for passwords and SearchInput for search fields."
       ],
-      "example": "---\nimport Input from '@/components/ui/form/Input/Input.astro';\n---\n\n<Input name=\"email\" type=\"email\" label=\"Email\" hint=\"We never share it.\" leadingIcon=\"mail\" required />"
+      "example": "---\nimport Input from '@/components/ui/form/Input/Input.astro';\n---\n\n<Input class=\"w-full max-w-xs\" name=\"email\" type=\"email\" label=\"Email\" placeholder=\"you@example.com\" hint=\"We never share it.\" leadingIcon=\"mail\" required />"
     },
     "textarea": {
       "name": "Textarea",
@@ -172,7 +172,7 @@
         ]
       },
       "premium": false,
-      "example": "---\nimport Textarea from '@/components/ui/form/Textarea/Textarea.astro';\n---\n\n<Textarea name=\"message\" label=\"Message\" rows={6} error=\"Please enter a message.\" />"
+      "example": "---\nimport Textarea from '@/components/ui/form/Textarea/Textarea.astro';\n---\n\n<Textarea\n  class=\"w-full max-w-sm\"\n  name=\"message\"\n  label=\"Message\"\n  rows={4}\n  placeholder=\"Tell us about your project\"\n  hint=\"A few lines is plenty. We reply within a day.\"\n/>"
     },
     "select": {
       "name": "Select",
@@ -198,7 +198,7 @@
       "useInstead": [
         "Use Dropdown for a menu of actions or links; Select is for choosing a form value."
       ],
-      "example": "---\nimport Select from '@/components/ui/form/Select/Select.astro';\n---\n\n<Select\n  name=\"plan\"\n  label=\"Plan\"\n  placeholder=\"Choose a plan\"\n  options={[\n    { value: 'starter', label: 'Starter' },\n    { value: 'pro', label: 'Pro' },\n  ]}\n/>"
+      "example": "---\nimport Select from '@/components/ui/form/Select/Select.astro';\n---\n\n<Select\n  class=\"w-full max-w-xs\"\n  name=\"plan\"\n  label=\"Plan\"\n  placeholder=\"Choose a plan\"\n  hint=\"You can change plans at any time.\"\n  options={[\n    { value: 'starter', label: 'Starter, free' },\n    { value: 'pro', label: 'Pro, $29 a month' },\n    { value: 'team', label: 'Team, $79 a month' },\n  ]}\n/>"
     },
     "checkbox": {
       "name": "Checkbox",
@@ -223,7 +223,7 @@
       "useInstead": [
         "Use Switch for settings that take effect immediately (on/off), Checkbox for form choices and consent."
       ],
-      "example": "---\nimport Checkbox from '@/components/ui/form/Checkbox/Checkbox.astro';\n---\n\n<Checkbox name=\"updates\" label=\"Send me product updates\" description=\"You can unsubscribe at any time.\" />\n\n<Checkbox name=\"terms\" required>\n  I agree to the <a href=\"/terms\" class=\"underline\">terms</a>\n</Checkbox>"
+      "example": "---\nimport Checkbox from '@/components/ui/form/Checkbox/Checkbox.astro';\n---\n\n<div class=\"grid gap-4\">\n  <Checkbox name=\"updates\" label=\"Send me product updates\" description=\"One email a month. Unsubscribe at any time.\" checked />\n  <Checkbox name=\"terms\" required>\n    I agree to the <a href=\"/terms\" class=\"underline underline-offset-2\">terms</a>\n  </Checkbox>\n</div>"
     },
     "radio": {
       "name": "Radio",
@@ -243,7 +243,7 @@
         "components": []
       },
       "premium": false,
-      "example": "---\nimport Radio from '@/components/ui/form/Radio/Radio.astro';\nimport Icon from '@/components/ui/primitives/Icon/Icon.astro';\n---\n\n<fieldset class=\"space-y-3\">\n  <legend class=\"text-sm font-medium\">Billing</legend>\n  <Radio name=\"billing\" value=\"monthly\" label=\"Monthly\" checked />\n  <Radio name=\"billing\" value=\"yearly\" label=\"Yearly\" description=\"Two months free\" variant=\"card\">\n    <Icon slot=\"media\" name=\"calendar\" />\n  </Radio>\n</fieldset>"
+      "example": "---\nimport Radio from '@/components/ui/form/Radio/Radio.astro';\nimport Icon from '@/components/ui/primitives/Icon/Icon.astro';\n---\n\n<fieldset class=\"grid w-full max-w-sm gap-3\">\n  <legend class=\"mb-3 text-sm font-medium\">Billing</legend>\n  <Radio name=\"billing\" value=\"monthly\" label=\"Monthly\" description=\"$29 a month, cancel any time\" variant=\"card\" checked>\n    <Icon slot=\"media\" name=\"calendar-days\" />\n  </Radio>\n  <Radio name=\"billing\" value=\"yearly\" label=\"Yearly\" description=\"$290 a year, two months free\" variant=\"card\">\n    <Icon slot=\"media\" name=\"calendar-check\" />\n  </Radio>\n</fieldset>"
     },
     "switch": {
       "name": "Switch",
@@ -359,7 +359,7 @@
       "useInstead": [
         "Use AvatarGroup for a stacked row of avatars with a \"+N\" overflow."
       ],
-      "example": "---\nimport Avatar from '@/components/ui/data-display/Avatar/Avatar.astro';\n---\n\n<Avatar src=\"/avatars/ada.jpg\" alt=\"Ada Lovelace\" size=\"lg\" />\n<Avatar fallback=\"GH\" size=\"sm\" />"
+      "example": "---\nimport Avatar from '@/components/ui/data-display/Avatar/Avatar.astro';\n---\n\n<div class=\"flex items-center gap-3\">\n  <Avatar fallback=\"AR\" alt=\"Ana Ruiz\" />\n  <div>\n    <p class=\"text-sm font-medium\">Ana Ruiz</p>\n    <p class=\"text-foreground-muted text-sm\">ana@example.com</p>\n  </div>\n</div>"
     },
     "avatar-group": {
       "name": "AvatarGroup",
@@ -383,7 +383,7 @@
       "useInstead": [
         "Use SocialProof for avatars next to a short trust line on marketing pages."
       ],
-      "example": "---\nimport AvatarGroup from '@/components/ui/data-display/AvatarGroup/AvatarGroup.astro';\n---\n\n<AvatarGroup\n  max={3}\n  avatars={[\n    { src: '/avatars/ada.jpg', alt: 'Ada Lovelace' },\n    { alt: 'Grace Hopper' },\n    { fallback: 'AT' },\n    { alt: 'Alan Kay' },\n  ]}\n/>"
+      "example": "---\nimport AvatarGroup from '@/components/ui/data-display/AvatarGroup/AvatarGroup.astro';\n---\n\n<AvatarGroup\n  max={4}\n  avatars={[\n    { fallback: 'AR', alt: 'Ana Ruiz' },\n    { fallback: 'SL', alt: 'Sam Lee' },\n    { fallback: 'PN', alt: 'Priya Natarajan' },\n    { fallback: 'JB', alt: 'Jordan Blake' },\n    { fallback: 'MK', alt: 'Mia Kim' },\n    { fallback: 'TO', alt: 'Tomás Ortiz' },\n  ]}\n/>"
     },
     "table": {
       "name": "Table",
@@ -495,7 +495,7 @@
       "useInstead": [
         "Use Carousel for galleries and card rows that scroll sideways instead of a hand-built slider script."
       ],
-      "example": "---\nimport Carousel from '@/components/ui/data-display/Carousel/Carousel.astro';\nimport Card from '@/components/ui/data-display/Card/Card.astro';\n---\n\n<Carousel label=\"Customer stories\" perView={3}>\n  <Card>One</Card>\n  <Card>Two</Card>\n  <Card>Three</Card>\n  <Card>Four</Card>\n</Carousel>"
+      "example": "---\nimport Carousel from '@/components/ui/data-display/Carousel/Carousel.astro';\nimport Card from '@/components/ui/data-display/Card/Card.astro';\n---\n\n<Carousel label=\"Customer stories\" perView={3}>\n  <Card><p class=\"text-foreground text-sm font-medium\">Oakhaven Realty</p><p class=\"text-foreground-muted mt-1 text-sm\">Listings went live in a week.</p></Card>\n  <Card><p class=\"text-foreground text-sm font-medium\">Plinth Studio</p><p class=\"text-foreground-muted mt-1 text-sm\">A 100 Lighthouse score on every page.</p></Card>\n  <Card><p class=\"text-foreground text-sm font-medium\">Northline Clinic</p><p class=\"text-foreground-muted mt-1 text-sm\">Bookings up a third since launch.</p></Card>\n  <Card><p class=\"text-foreground text-sm font-medium\">Halcyon Travel</p><p class=\"text-foreground-muted mt-1 text-sm\">Three languages from one site.</p></Card>\n  <Card><p class=\"text-foreground text-sm font-medium\">Kestrel Coffee</p><p class=\"text-foreground-muted mt-1 text-sm\">The team edits the menu daily.</p></Card>\n</Carousel>"
     },
     "alert": {
       "name": "Alert",
@@ -705,7 +705,7 @@
       "useInstead": [
         "Use VerticalTabs for settings-style navigation with descriptions and icons, and Accordion for long stacked content."
       ],
-      "example": "---\nimport Tabs from '@/components/ui/overlay/Tabs/Tabs.astro';\n---\n\n<Tabs tabs={[{ id: 'overview', label: 'Overview' }, { id: 'pricing', label: 'Pricing' }]}>\n  <div data-tab-content=\"overview\">Overview content</div>\n  <div data-tab-content=\"pricing\">Pricing content</div>\n</Tabs>"
+      "example": "---\nimport Tabs from '@/components/ui/overlay/Tabs/Tabs.astro';\n---\n\n<Tabs tabs={[{ id: 'overview', label: 'Overview' }, { id: 'pricing', label: 'Pricing' }, { id: 'faq', label: 'FAQ' }]}>\n  <div data-tab-content=\"overview\">\n    <p class=\"text-foreground font-medium\">A site that's fast from the first page.</p>\n    <p class=\"text-foreground-muted mt-1 text-sm\">Static pages, translated routes and an accessible design system, ready to deploy.</p>\n  </div>\n  <div data-tab-content=\"pricing\">\n    <p class=\"text-foreground font-medium\">Free and MIT licensed.</p>\n    <p class=\"text-foreground-muted mt-1 text-sm\">Premium templates start at $49.</p>\n  </div>\n  <div data-tab-content=\"faq\">\n    <p class=\"text-foreground font-medium\">Can I use it for client work?</p>\n    <p class=\"text-foreground-muted mt-1 text-sm\">Yes, on as many sites as you like.</p>\n  </div>\n</Tabs>"
     },
     "vertical-tabs": {
       "name": "VerticalTabs",
@@ -726,7 +726,7 @@
         ]
       },
       "premium": false,
-      "example": "---\nimport VerticalTabs from '@/components/ui/overlay/VerticalTabs/VerticalTabs.astro';\n---\n\n<VerticalTabs\n  mobileVariant=\"sheet\"\n  tabs={[\n    { id: 'account', label: 'Account', description: 'Profile and email', icon: 'settings' },\n    { id: 'security', label: 'Security', description: 'Password and 2FA', icon: 'shield' },\n  ]}\n>\n  <div data-tab-content=\"account\">Account settings</div>\n  <div data-tab-content=\"security\">Security settings</div>\n</VerticalTabs>"
+      "example": "---\nimport VerticalTabs from '@/components/ui/overlay/VerticalTabs/VerticalTabs.astro';\n---\n\n<VerticalTabs\n  mobileVariant=\"sheet\"\n  tabs={[\n    { id: 'account', label: 'Account', description: 'Profile and email', icon: 'user' },\n    { id: 'security', label: 'Security', description: 'Password and 2FA', icon: 'shield' },\n    { id: 'billing', label: 'Billing', description: 'Plan and invoices', icon: 'credit-card' },\n  ]}\n>\n  <div data-tab-content=\"account\" class=\"space-y-1\">\n    <h3 class=\"font-medium\">Account</h3>\n    <p class=\"text-foreground-muted text-sm\">Your name, email and the language the dashboard speaks.</p>\n  </div>\n  <div data-tab-content=\"security\" class=\"space-y-1\">\n    <h3 class=\"font-medium\">Security</h3>\n    <p class=\"text-foreground-muted text-sm\">Change your password and turn on two-factor sign-in.</p>\n  </div>\n  <div data-tab-content=\"billing\" class=\"space-y-1\">\n    <h3 class=\"font-medium\">Billing</h3>\n    <p class=\"text-foreground-muted text-sm\">You are on Pro, renewing on 1 January.</p>\n  </div>\n</VerticalTabs>"
     },
     "accordion": {
       "name": "Accordion",
@@ -774,7 +774,7 @@
       "useInstead": [
         "Use Separator instead of a bare <hr> or bordered <div>."
       ],
-      "example": "---\nimport Separator from '@/components/ui/layout/Separator/Separator.astro';\n---\n\n<Separator label=\"or\" />\n<div class=\"flex h-6 items-center gap-3\">Docs <Separator orientation=\"vertical\" /> Blog</div>"
+      "example": "---\nimport Separator from '@/components/ui/layout/Separator/Separator.astro';\n---\n\n<div class=\"w-full max-w-xs\">\n  <p class=\"text-foreground text-sm font-medium\">Velocity UI</p>\n  <p class=\"text-foreground-muted text-sm\">Components for Astro.</p>\n  <Separator class=\"my-4\" />\n  <div class=\"text-foreground flex h-5 items-center gap-4 text-sm\">\n    Docs <Separator orientation=\"vertical\" /> Components <Separator orientation=\"vertical\" /> Blog\n  </div>\n  <Separator label=\"or\" class=\"my-4\" />\n</div>"
     },
     "icon": {
       "name": "Icon",
@@ -926,13 +926,13 @@
         "utilities": [
           "cn"
         ],
-        "components": []
+        "components": ["icon"]
       },
       "premium": false,
       "useInstead": [
         "Use AvatarGroup for user lists outside marketing copy."
       ],
-      "example": "---\nimport SocialProof from '@/components/ui/marketing/SocialProof/SocialProof.astro';\n---\n\n<SocialProof text=\"Trusted by 2,000+ teams\" avatarCount={4} size=\"md\" />"
+      "example": "---\nimport SocialProof from '@/components/ui/marketing/SocialProof/SocialProof.astro';\n---\n\n<SocialProof text=\"Trusted by 2,000+ teams\" initials={['AR', 'SL', 'PN', 'JB']} size=\"md\" />"
     },
     "terminal-demo": {
       "name": "TerminalDemo",
@@ -1066,7 +1066,7 @@
       "useInstead": [
         "Input, Textarea, Select, Checkbox and Switch have label/hint/error built in; use FormField only for custom controls."
       ],
-      "example": "---\nimport FormField from '@/components/patterns/FormField.astro';\n---\n\n<FormField label=\"Favorite color\" for=\"color\" hint=\"Pick any color.\" required>\n  <input slot=\"input\" id=\"color\" type=\"color\" name=\"color\" aria-describedby=\"color-hint\" class=\"h-10 w-16 rounded-md border border-border\" />\n</FormField>"
+      "example": "---\nimport FormField from '@/components/patterns/FormField.astro';\n---\n\n<div class=\"grid w-full max-w-sm gap-5\">\n  <FormField label=\"Site address\" for=\"subdomain\" error=\"That address is taken. Try another.\" required>\n    <div slot=\"input\" class=\"border-destructive bg-background focus-within:ring-ring flex h-10 overflow-hidden rounded-lg border text-sm focus-within:ring-2\">\n      <input id=\"subdomain\" name=\"subdomain\" value=\"northline\" aria-invalid=\"true\" aria-describedby=\"subdomain-error\" class=\"min-w-0 flex-1 bg-transparent px-3 outline-none\" />\n      <span class=\"bg-background-secondary text-foreground-muted border-border flex items-center border-l px-3\">.velocity.site</span>\n    </div>\n  </FormField>\n  <FormField label=\"Launch date\" for=\"launch\" hint=\"We'll have a preview ready a week before.\">\n    <input slot=\"input\" id=\"launch\" type=\"date\" name=\"launch\" value=\"2027-02-01\" aria-describedby=\"launch-hint\" class=\"border-border bg-background text-foreground focus-visible:ring-ring h-10 w-full rounded-lg border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none\" />\n  </FormField>\n</div>"
     },
     "search-input": {
       "name": "SearchInput",
@@ -1319,7 +1319,7 @@
       "useInstead": [
         "Use MediaSlot for page photos instead of a raw <img>; drop the file into src/assets/photos/ and it appears."
       ],
-      "example": "---\nimport MediaSlot from '@/components/patterns/MediaSlot.astro';\n---\n\n<MediaSlot photo=\"team\" alt=\"Our team outside the office\" label=\"Team photo\" ratio=\"4/3\" />"
+      "example": "---\nimport MediaSlot from '@/components/patterns/MediaSlot.astro';\n---\n\n<MediaSlot photo=\"team\" alt=\"Our team outside the office\" label=\"Team photo\" ratio=\"4/3\" class=\"w-80 rounded-lg\" />"
     },
     "band": {
       "name": "Band",
@@ -1760,7 +1760,7 @@
         ]
       },
       "premium": false,
-      "example": "---\nimport Label from '@/components/ui/form/Label/Label.astro';\n---\n\n<Label for=\"company\" required>Company</Label>\n<input id=\"company\" name=\"company\" required />",
+      "example": "---\nimport Label from '@/components/ui/form/Label/Label.astro';\nimport Input from '@/components/ui/form/Input/Input.astro';\n---\n\n<div class=\"grid w-full max-w-xs gap-1.5\">\n  <Label for=\"company\" required>Company</Label>\n  <Input id=\"company\" name=\"company\" placeholder=\"Acme Inc.\" required />\n</div>",
       "useInstead": [
         "Input, Select, Textarea, Combobox and Slider take a label prop; use Label only beside a control of your own, or FormField for label, hint and error together."
       ]
@@ -1828,7 +1828,7 @@
         ]
       },
       "premium": false,
-      "example": "---\nimport Toggle from '@/components/ui/form/Toggle/Toggle.astro';\n---\n\n<Toggle label=\"Bold\" icon=\"bold\" iconOnly />\n<Toggle name=\"open\" value=\"1\" variant=\"outline\">Open now</Toggle>",
+      "example": "---\nimport Toggle from '@/components/ui/form/Toggle/Toggle.astro';\n---\n\n<div class=\"border-border flex items-center gap-1 rounded-lg border p-1\">\n  <Toggle label=\"Bold\" icon=\"bold\" iconOnly pressed />\n  <Toggle label=\"Italic\" icon=\"italic\" iconOnly />\n  <Toggle label=\"Underline\" icon=\"underline\" iconOnly />\n</div>\n<Toggle name=\"open\" value=\"1\" variant=\"outline\" icon=\"clock\">Open now</Toggle>",
       "useInstead": [
         "Use ToggleGroup for one choice out of several, and Switch for a setting that turns on or off."
       ]
@@ -1938,7 +1938,7 @@
         ]
       },
       "premium": false,
-      "example": "---\nimport HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';\n---\n\n<p>Designed by{' '}\n  <HoverCard>\n    <a slot=\"trigger\" href=\"/team/ana\">Ana Ruiz</a>\n    <span class=\"block font-medium\">Ana Ruiz</span>\n    <span class=\"text-foreground-muted block text-sm\">Lead designer, 9 years at the studio.</span>\n  </HoverCard>\n</p>",
+      "example": "---\nimport HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';\n---\n\n<p class=\"text-sm\">Designed by{' '}\n  <HoverCard>\n    <a slot=\"trigger\" href=\"/team/ana\" class=\"font-medium underline decoration-border underline-offset-4 hover:decoration-current\">Ana Ruiz</a>\n    <span class=\"block font-medium\">Ana Ruiz</span>\n    <span class=\"text-foreground-muted block text-sm\">Lead designer, 9 years at the studio.</span>\n  </HoverCard>\n</p>",
       "useInstead": [
         "Use Tooltip for a short label on an icon button, and Popover for content a visitor opens on purpose (it works on touch).",
         "Its card is a <span>: give it phrasing content (span, strong, img), never a <div> or <p>, so it can sit inside a sentence."
