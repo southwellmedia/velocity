@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { cn } from '@/lib/cn';
+import Icon from '../../primitives/Icon/Icon.astro';
 import { generateId } from '@/lib/utils';
 
 interface Props extends HTMLAttributes<'input'> {
@@ -51,22 +52,12 @@ const hasSlot = Astro.slots.has('default');
         )}
       />
       <!-- Checkmark icon -->
-      <svg
-        class={cn(
+      <Icon name="check" strokeWidth={3} class={cn(
           'absolute h-3 w-3 text-background',
           'opacity-0 scale-50',
           'transition-all duration-150 ease-out',
           'peer-checked:opacity-100 peer-checked:scale-100'
-        )}
-        viewBox="0 0 12 12"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M2.5 6L5 8.5L9.5 3.5" />
-      </svg>
+        )} />
     </div>
 
     <!-- Label and description -->

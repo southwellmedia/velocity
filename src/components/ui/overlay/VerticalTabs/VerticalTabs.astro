@@ -16,6 +16,7 @@
  * </VerticalTabs>
  */
 import { cn } from '@/lib/cn';
+import { getLocale, useTranslations } from '@/i18n';
 import Icon from '../../primitives/Icon/Icon.astro';
 
 interface Tab {
@@ -35,6 +36,7 @@ interface Props {
 
 const props = Astro.props as Props;
 const { tabs, defaultValue = props.tabs[0]?.id, class: className, mobileVariant = 'dropdown' } = props;
+const t = useTranslations(getLocale(Astro));
 const componentId = Math.random().toString(36).substring(2, 9);
 const defaultTab = tabs.find(t => t.id === defaultValue);
 ---
@@ -82,19 +84,7 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
             </span>
           )}
         </div>
-        <svg
-          class="h-5 w-5 text-foreground-muted transition-transform duration-200"
-          data-vtab-chevron
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <Icon name="chevron-down" class="text-foreground-muted transition-transform duration-200" data-vtab-chevron />
       </button>
 
       <!-- Backdrop for dropdown - click to close -->
@@ -333,7 +323,7 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
       class="lg:col-span-4 flex flex-col gap-1"
       role="tablist"
       aria-orientation="vertical"
-      aria-label="Vertical tabs"
+      aria-label={t('a11y.tabs')}
     >
       {tabs.map((tab: Tab) => {
         const isActive = tab.id === defaultValue;

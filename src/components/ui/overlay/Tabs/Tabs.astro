@@ -10,6 +10,7 @@
  * </Tabs>
  */
 import { cn } from '@/lib/cn';
+import { getLocale, useTranslations } from '@/i18n';
 
 interface Tab {
   id: string;
@@ -23,11 +24,12 @@ interface Props {
 }
 
 const { tabs, defaultValue = tabs[0]?.id, class: className } = Astro.props;
+const t = useTranslations(getLocale(Astro));
 ---
 
 <div class={cn('w-full', className)} data-tabs data-default={defaultValue}>
   <!-- Tab List -->
-  <div class="flex border-b border-border" role="tablist" aria-label="Tabs">
+  <div class="flex border-b border-border" role="tablist" aria-label={t('a11y.tabs')}>
     {tabs.map((tab) => (
       <button
         type="button"

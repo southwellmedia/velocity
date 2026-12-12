@@ -211,7 +211,9 @@
         "utilities": [
           "cn"
         ],
-        "components": []
+        "components": [
+          "icon"
+        ]
       },
       "premium": false,
       "useInstead": [
@@ -808,7 +810,9 @@
         "utilities": [
           "cn"
         ],
-        "components": []
+        "components": [
+          "icon"
+        ]
       },
       "premium": false,
       "useInstead": [
@@ -1217,7 +1221,8 @@
         "components": [
           "dialog",
           "button",
-          "switch"
+          "switch",
+          "icon"
         ]
       },
       "premium": false,
@@ -1240,7 +1245,9 @@
         "utilities": [
           "cn"
         ],
-        "components": []
+        "components": [
+          "icon"
+        ]
       },
       "premium": false,
       "useInstead": [

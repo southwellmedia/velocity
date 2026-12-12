@@ -1,5 +1,6 @@
 import { useState, useId, type HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
+import { ChevronDown } from 'lucide-react';
 import { accordionItemVariants, accordionTriggerVariants } from './accordion.variants';
 
 interface AccordionItem {
@@ -68,24 +69,13 @@ export function Accordion({
               onClick={() => toggle(index)}
             >
               {item.title}
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <ChevronDown
                 className={cn(
-                  'shrink-0 text-foreground-muted transition-transform duration-200',
+                  'h-4 w-4 shrink-0 text-foreground-muted transition-transform duration-200',
                   isOpen && 'rotate-180',
                 )}
                 aria-hidden="true"
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
+              />
             </button>
             <div
               id={panelId}

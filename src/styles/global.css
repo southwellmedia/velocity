@@ -68,6 +68,19 @@
   --color-card: var(--card);
   --color-card-border: var(--card-border);
 
+  /* shadcn/ui names, so components and themes written for shadcn compile and
+     look right here. A theme may set any of these; otherwise they follow ours. */
+  --color-card-foreground: var(--card-foreground, var(--foreground));
+  --color-popover: var(--popover, var(--background-elevated, var(--card)));
+  --color-popover-foreground: var(--popover-foreground, var(--foreground));
+  --color-accent-foreground: var(--accent-foreground, var(--brand-ink, var(--gray-0)));
+  --color-input: var(--input, var(--input-border));
+  --color-chart-1: var(--chart-1, var(--brand-500));
+  --color-chart-2: var(--chart-2, var(--foreground-muted));
+  --color-chart-3: var(--chart-3, var(--success));
+  --color-chart-4: var(--chart-4, var(--warning));
+  --color-chart-5: var(--chart-5, var(--brand-300));
+
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
 

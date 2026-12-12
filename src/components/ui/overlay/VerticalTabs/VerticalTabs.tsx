@@ -21,6 +21,8 @@ interface VerticalTabsProps {
   onChange?: (id: string) => void;
   /** Additional CSS classes */
   className?: string;
+  /** Accessible name of the tab list */
+  label?: string;
   /** Tab panel content - use data-tab-content="id" attribute on children */
   children: ReactNode;
   /** Mobile dropdown variant: 'dropdown' (default) or 'sheet' (bottom sheet) */
@@ -46,6 +48,7 @@ export function VerticalTabs({
   value,
   onChange,
   className,
+  label = 'Tabs',
   children,
   mobileVariant = 'dropdown',
 }: VerticalTabsProps) {
@@ -464,7 +467,7 @@ export function VerticalTabs({
           className="hidden lg:flex lg:col-span-4 flex-col gap-1"
           role="tablist"
           aria-orientation="vertical"
-          aria-label="Vertical tabs"
+          aria-label={label}
         >
           {tabs.map((tab, index) => {
             const isActive = tab.id === activeTabId;

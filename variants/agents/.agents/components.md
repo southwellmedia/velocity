@@ -309,6 +309,7 @@ Native checkbox with label, optional description and error message. A label with
 - **Import:** `import Checkbox from '@/components/ui/form/Checkbox/Checkbox.astro';`
 - **React island:** `import { Checkbox } from '@/components/ui/form/Checkbox/Checkbox';`
 - **Registry id:** `checkbox` · **Category:** UI Components / Form
+- **Uses:** Icon
 - **Files:** `src/components/ui/form/Checkbox/Checkbox.astro`, `src/components/ui/form/Checkbox/Checkbox.tsx`, `src/components/ui/form/Checkbox/checkbox.variants.ts`, `src/components/ui/form/Checkbox/index.ts`
 
 ### Props
@@ -1561,6 +1562,7 @@ Static code display with a window header, optional filename, line numbers and a 
 
 - **Import:** `import CodeBlock from '@/components/ui/content/CodeBlock/CodeBlock.astro';`
 - **Registry id:** `code-block` · **Category:** UI Components / Content
+- **Uses:** Icon
 - **Files:** `src/components/ui/content/CodeBlock/CodeBlock.astro`, `src/components/ui/content/CodeBlock/index.ts`
 
 ### Props
@@ -2338,7 +2340,7 @@ Cookie consent banner and settings dialog with Google Consent Mode v2; renders o
 
 - **Import:** `import ConsentBanner from '@/components/ui/overlay/ConsentBanner/ConsentBanner.astro';`
 - **Registry id:** `consent-banner` · **Category:** UI Components / Overlay
-- **Uses:** Dialog, Button, Switch
+- **Uses:** Dialog, Button, Switch, Icon
 - **Files:** `src/components/ui/overlay/ConsentBanner/ConsentBanner.astro`, `src/components/ui/overlay/ConsentBanner/index.ts`
 
 ### Props
@@ -2371,6 +2373,7 @@ Consent-aware Google Maps embed by coordinates or address; shows a setup prompt 
 
 - **Import:** `import GoogleMap from '@/components/ui/data-display/GoogleMap/GoogleMap.astro';`
 - **Registry id:** `google-map` · **Category:** UI Components / Data Display
+- **Uses:** Icon
 - **Files:** `src/components/ui/data-display/GoogleMap/GoogleMap.astro`, `src/components/ui/data-display/GoogleMap/googleMap.variants.ts`, `src/components/ui/data-display/GoogleMap/index.ts`
 
 ### Props
