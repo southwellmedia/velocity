@@ -2524,6 +2524,7 @@ Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a l
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `photo` | `string` |  |  | File name in src/assets/photos/, without the extension |
+| `src` | `ImageMetadata \| string` |  |  | An imported image or an address; wins over `photo` |
 | `alt` | `string` | `''` |  |  |
 | `label` | `string` |  |  | What belongs here, shown on the placeholder |
 | `ratio` | `'16/10' \| '4/3' \| '4/5' \| 'fill'` | `'4/3'` |  | 'fill' covers the nearest positioned ancestor, so give that ancestor `relative` |
@@ -2597,8 +2598,12 @@ CVA definitions from `band.variants.ts`.
 import Band from '@/components/blocks/Band.astro';
 ---
 
-<Band eyebrow="Why us" title="Built for speed" tone="invert" width="wide">
-  <div class="grid gap-6 md:grid-cols-3"><!-- cards --></div>
+<Band eyebrow="Why us" title="Built for speed" lead="Every page is static HTML, ready before the click lands." tone="invert" width="wide">
+  <ul class="grid gap-6 md:grid-cols-3">
+    <li class="rounded-lg border border-border p-6"><p class="text-3xl font-semibold">100</p><p class="mt-1 text-sm text-foreground-muted">Lighthouse performance</p></li>
+    <li class="rounded-lg border border-border p-6"><p class="text-3xl font-semibold">0 KB</p><p class="mt-1 text-sm text-foreground-muted">JavaScript by default</p></li>
+    <li class="rounded-lg border border-border p-6"><p class="text-3xl font-semibold">3</p><p class="mt-1 text-sm text-foreground-muted">Languages out of the box</p></li>
+  </ul>
 </Band>
 ```
 
@@ -2840,8 +2845,9 @@ import Testimonials from '@/components/blocks/Testimonials.astro';
 <Testimonials
   title="What customers say"
   items={[
-    { quote: 'Fast, friendly and on time.', name: 'Ana Ruiz', role: 'Patient since 2021', rating: 5 },
-    { quote: 'The best decision we made this year.', name: 'Sam Lee', role: 'Owner, Lee & Co' },
+    { quote: 'Fast, friendly and on time. Booking took a minute and the reminder came the day before.', name: 'Ana Ruiz', role: 'Patient since 2021', rating: 5 },
+    { quote: 'The best decision we made this year. Our new site loads instantly and the team edits it themselves.', name: 'Sam Lee', role: 'Owner, Lee & Co', rating: 5 },
+    { quote: 'Clear prices, no surprises, and they answered every question the same day.', name: 'Jordan Blake', role: 'Client since 2023', rating: 5 },
   ]}
 />
 ```
@@ -2957,9 +2963,12 @@ import FeatureGrid from '@/components/blocks/FeatureGrid.astro';
   eyebrow="Why Velocity"
   title="Everything a site needs"
   items={[
-    { icon: 'zap', title: 'Fast by default', body: 'Static HTML, no client router.' },
-    { icon: 'globe', title: 'Every language', body: 'Translated URLs and hreflang.' },
-    { icon: 'shield-check', title: 'Strict CSP', body: 'Hash-based script policy.' },
+    { icon: 'zap', title: 'Fast by default', body: 'Static HTML and no client router, so pages are ready before the click lands.' },
+    { icon: 'globe', title: 'Every language', body: 'Translated URLs, hreflang and labels in English, Spanish and French.' },
+    { icon: 'shield-check', title: 'Strict CSP', body: 'A hash-based script policy on every page, with no unsafe-inline.' },
+    { icon: 'accessibility', title: 'Accessible', body: 'Every page checked with axe in light and dark before it ships.' },
+    { icon: 'search', title: 'Search built in', body: 'A full-text index of the site, built at deploy time.' },
+    { icon: 'palette', title: 'Your brand', body: 'One file of design tokens sets colours, fonts and corners everywhere.' },
   ]}
 />
 ```
@@ -3177,6 +3186,7 @@ import StatsBand from '@/components/blocks/StatsBand.astro';
     { value: '100', label: 'Lighthouse performance' },
     { value: '0 KB', label: 'JavaScript by default' },
     { value: '3', label: 'Languages out of the box' },
+    { value: '74', label: 'Components, all accessible' },
   ]}
 />
 ```
@@ -3328,6 +3338,8 @@ interface Person {
   bio?: string;
   /** Photo file name in src/assets/photos/, without the extension */
   photo?: string;
+  /** An imported image or an address, where the photo isn't in src/assets/photos/ */
+  image?: ImageMetadata | string;
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
 }
 ```
@@ -3340,10 +3352,12 @@ import Team from '@/components/blocks/Team.astro';
 ---
 
 <Team
-  title="Meet the team"
+  eyebrow="Our people"
+  title="The team behind the work"
   people={[
-    { name: 'Ana Ruiz', role: 'Founder', photo: 'ana', links: [{ label: 'Email', href: 'mailto:ana@example.com', icon: 'mail' }] },
-    { name: 'Sam Lee', role: 'Designer' },
+    { name: 'Ana Ruiz', role: 'Founder and lead developer', bio: 'Twelve years of building fast sites for clinics, studios and shops.', links: [{ label: 'Email', href: 'mailto:ana@example.com', icon: 'mail' }, { label: 'Website', href: 'https://example.com', icon: 'globe' }] },
+    { name: 'Sam Lee', role: 'Design director', bio: 'Turns a brand into a system: type, colour and every state in between.', links: [{ label: 'Email', href: 'mailto:sam@example.com', icon: 'mail' }] },
+    { name: 'Priya Natarajan', role: 'Content strategist', bio: 'Writes the pages people actually read, in three languages.', links: [{ label: 'Email', href: 'mailto:priya@example.com', icon: 'mail' }] },
   ]}
 />
 ```

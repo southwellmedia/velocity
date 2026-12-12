@@ -1340,7 +1340,7 @@
         "Use Band (or Section) for a custom content band instead of hand-rolled <section> padding, container and background classes.",
         "Use tone=\"invert\" or tone=\"brand\" for contrast bands; text and buttons inside recolour automatically."
       ],
-      "example": "---\nimport Band from '@/components/blocks/Band.astro';\n---\n\n<Band eyebrow=\"Why us\" title=\"Built for speed\" tone=\"invert\" width=\"wide\">\n  <div class=\"grid gap-6 md:grid-cols-3\"><!-- cards --></div>\n</Band>"
+      "example": "---\nimport Band from '@/components/blocks/Band.astro';\n---\n\n<Band eyebrow=\"Why us\" title=\"Built for speed\" lead=\"Every page is static HTML, ready before the click lands.\" tone=\"invert\" width=\"wide\">\n  <ul class=\"grid gap-6 md:grid-cols-3\">\n    <li class=\"rounded-lg border border-border p-6\"><p class=\"text-3xl font-semibold\">100</p><p class=\"mt-1 text-sm text-foreground-muted\">Lighthouse performance</p></li>\n    <li class=\"rounded-lg border border-border p-6\"><p class=\"text-3xl font-semibold\">0 KB</p><p class=\"mt-1 text-sm text-foreground-muted\">JavaScript by default</p></li>\n    <li class=\"rounded-lg border border-border p-6\"><p class=\"text-3xl font-semibold\">3</p><p class=\"mt-1 text-sm text-foreground-muted\">Languages out of the box</p></li>\n  </ul>\n</Band>"
     },
     "page-hero": {
       "name": "PageHero",
@@ -1450,7 +1450,7 @@
       "useInstead": [
         "Use Testimonials for quotes and reviews instead of hand-built quote cards. Only publish real, permitted testimonials."
       ],
-      "example": "---\nimport Testimonials from '@/components/blocks/Testimonials.astro';\n---\n\n<Testimonials\n  title=\"What customers say\"\n  items={[\n    { quote: 'Fast, friendly and on time.', name: 'Ana Ruiz', role: 'Patient since 2021', rating: 5 },\n    { quote: 'The best decision we made this year.', name: 'Sam Lee', role: 'Owner, Lee & Co' },\n  ]}\n/>"
+      "example": "---\nimport Testimonials from '@/components/blocks/Testimonials.astro';\n---\n\n<Testimonials\n  title=\"What customers say\"\n  items={[\n    { quote: 'Fast, friendly and on time. Booking took a minute and the reminder came the day before.', name: 'Ana Ruiz', role: 'Patient since 2021', rating: 5 },\n    { quote: 'The best decision we made this year. Our new site loads instantly and the team edits it themselves.', name: 'Sam Lee', role: 'Owner, Lee & Co', rating: 5 },\n    { quote: 'Clear prices, no surprises, and they answered every question the same day.', name: 'Jordan Blake', role: 'Client since 2023', rating: 5 },\n  ]}\n/>"
     },
     "hours": {
       "name": "Hours",
@@ -1494,7 +1494,7 @@
       "useInstead": [
         "Use FeatureGrid for a set of features or services instead of hand-built icon cards."
       ],
-      "example": "---\nimport FeatureGrid from '@/components/blocks/FeatureGrid.astro';\n---\n\n<FeatureGrid\n  eyebrow=\"Why Velocity\"\n  title=\"Everything a site needs\"\n  items={[\n    { icon: 'zap', title: 'Fast by default', body: 'Static HTML, no client router.' },\n    { icon: 'globe', title: 'Every language', body: 'Translated URLs and hreflang.' },\n    { icon: 'shield-check', title: 'Strict CSP', body: 'Hash-based script policy.' },\n  ]}\n/>"
+      "example": "---\nimport FeatureGrid from '@/components/blocks/FeatureGrid.astro';\n---\n\n<FeatureGrid\n  eyebrow=\"Why Velocity\"\n  title=\"Everything a site needs\"\n  items={[\n    { icon: 'zap', title: 'Fast by default', body: 'Static HTML and no client router, so pages are ready before the click lands.' },\n    { icon: 'globe', title: 'Every language', body: 'Translated URLs, hreflang and labels in English, Spanish and French.' },\n    { icon: 'shield-check', title: 'Strict CSP', body: 'A hash-based script policy on every page, with no unsafe-inline.' },\n    { icon: 'accessibility', title: 'Accessible', body: 'Every page checked with axe in light and dark before it ships.' },\n    { icon: 'search', title: 'Search built in', body: 'A full-text index of the site, built at deploy time.' },\n    { icon: 'palette', title: 'Your brand', body: 'One file of design tokens sets colours, fonts and corners everywhere.' },\n  ]}\n/>"
     },
     "feature-split": {
       "name": "FeatureSplit",
@@ -1585,7 +1585,7 @@
       "useInstead": [
         "Use StatsBand for a row of headline figures; use StatCard alone for a single metric in a dashboard."
       ],
-      "example": "---\nimport StatsBand from '@/components/blocks/StatsBand.astro';\n---\n\n<StatsBand\n  tone=\"secondary\"\n  stats={[\n    { value: '100', label: 'Lighthouse performance' },\n    { value: '0 KB', label: 'JavaScript by default' },\n    { value: '3', label: 'Languages out of the box' },\n  ]}\n/>"
+      "example": "---\nimport StatsBand from '@/components/blocks/StatsBand.astro';\n---\n\n<StatsBand\n  tone=\"secondary\"\n  stats={[\n    { value: '100', label: 'Lighthouse performance' },\n    { value: '0 KB', label: 'JavaScript by default' },\n    { value: '3', label: 'Languages out of the box' },\n    { value: '74', label: 'Components, all accessible' },\n  ]}\n/>"
     },
     "contact-section": {
       "name": "ContactSection",
@@ -1653,7 +1653,7 @@
       "useInstead": [
         "Use Team for staff, providers or speakers instead of hand-built profile cards."
       ],
-      "example": "---\nimport Team from '@/components/blocks/Team.astro';\n---\n\n<Team\n  title=\"Meet the team\"\n  people={[\n    { name: 'Ana Ruiz', role: 'Founder', photo: 'ana', links: [{ label: 'Email', href: 'mailto:ana@example.com', icon: 'mail' }] },\n    { name: 'Sam Lee', role: 'Designer' },\n  ]}\n/>"
+      "example": "---\nimport Team from '@/components/blocks/Team.astro';\n---\n\n<Team\n  eyebrow=\"Our people\"\n  title=\"The team behind the work\"\n  people={[\n    { name: 'Ana Ruiz', role: 'Founder and lead developer', bio: 'Twelve years of building fast sites for clinics, studios and shops.', links: [{ label: 'Email', href: 'mailto:ana@example.com', icon: 'mail' }, { label: 'Website', href: 'https://example.com', icon: 'globe' }] },\n    { name: 'Sam Lee', role: 'Design director', bio: 'Turns a brand into a system: type, colour and every state in between.', links: [{ label: 'Email', href: 'mailto:sam@example.com', icon: 'mail' }] },\n    { name: 'Priya Natarajan', role: 'Content strategist', bio: 'Writes the pages people actually read, in three languages.', links: [{ label: 'Email', href: 'mailto:priya@example.com', icon: 'mail' }] },\n  ]}\n/>"
     },
     "breadcrumbs": {
       "name": "Breadcrumbs",
