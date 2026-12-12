@@ -32,10 +32,18 @@ interface Props {
   class?: string;
   /** Mobile dropdown variant: 'dropdown' (default) or 'sheet' (bottom sheet) */
   mobileVariant?: 'dropdown' | 'sheet';
+  /** Container width at which the tabs move beside the content: 42rem (default), 56rem or 64rem */
+  split?: '2xl' | '4xl' | '5xl';
 }
 
 const props = Astro.props as Props;
-const { tabs, defaultValue = props.tabs[0]?.id, class: className, mobileVariant = 'dropdown' } = props;
+const { tabs, defaultValue = props.tabs[0]?.id, class: className, mobileVariant = 'dropdown', split = '2xl' } = props;
+// Written out in full so Tailwind finds every class
+const at = {
+  '2xl': { narrow: '@2xl:hidden', grid: 'hidden @2xl:grid @2xl:grid-cols-12 @2xl:gap-8', side: '@2xl:col-span-4', main: '@2xl:col-span-8' },
+  '4xl': { narrow: '@4xl:hidden', grid: 'hidden @4xl:grid @4xl:grid-cols-12 @4xl:gap-8', side: '@4xl:col-span-4', main: '@4xl:col-span-8' },
+  '5xl': { narrow: '@5xl:hidden', grid: 'hidden @5xl:grid @5xl:grid-cols-12 @5xl:gap-8', side: '@5xl:col-span-4', main: '@5xl:col-span-8' },
+}[split];
 const t = useTranslations(getLocale(Astro));
 const componentId = Math.random().toString(36).substring(2, 9);
 const defaultTab = tabs.find(t => t.id === defaultValue);
@@ -49,7 +57,7 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
   data-mobile-variant={mobileVariant}
 >
   <!-- Mobile: Custom Dropdown -->
-  <div class="@2xl:hidden mb-6" data-vtab-dropdown-container>
+  <div class={cn(at.narrow, 'mb-6')} data-vtab-dropdown-container>
     <div class="relative">
       <!-- Trigger Button -->
       <button
@@ -314,15 +322,15 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
   </div>
 
   <!-- Mobile: Content Area -->
-  <div class="@2xl:hidden vtabs-content-mobile">
+  <div class={cn(at.narrow, 'vtabs-content-mobile')}>
     <slot />
   </div>
 
   <!-- Desktop: Vertical Tabs Layout -->
-  <div class="hidden @2xl:grid @2xl:grid-cols-12 @2xl:gap-8">
+  <div class={at.grid}>
     <!-- Tab List Sidebar -->
     <div
-      class="@2xl:col-span-4 flex flex-col gap-1"
+      class={cn(at.side, 'flex flex-col gap-1')}
       role="tablist"
       aria-orientation="vertical"
       aria-label={t('a11y.tabs')}
@@ -383,7 +391,7 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
     </div>
 
     <!-- Desktop: Content Area -->
-    <div class="@2xl:col-span-8 vtabs-content-desktop">
+    <div class={cn(at.main, 'vtabs-content-desktop')}>
       <slot />
     </div>
   </div>

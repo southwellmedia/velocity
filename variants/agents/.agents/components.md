@@ -1436,6 +1436,7 @@ Side-list tabs with optional descriptions and icons that turn into a dropdown or
 | `defaultValue` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 | `mobileVariant` | `'dropdown' \| 'sheet'` |  |  | Mobile dropdown variant: 'dropdown' (default) or 'sheet' (bottom sheet) |
+| `split` | `'2xl' \| '4xl' \| '5xl'` |  |  | Container width at which the tabs move beside the content: 42rem (default), 56rem or 64rem |
 
 Types:
 
