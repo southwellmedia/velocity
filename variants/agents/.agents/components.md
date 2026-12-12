@@ -3940,7 +3940,7 @@ Preview card that opens while a link is hovered or focused (after a pause), stay
 import HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';
 ---
 
-<p>Designed by
+<p>Designed by{' '}
   <HoverCard>
     <a slot="trigger" href="/team/ana">Ana Ruiz</a>
     <span class="block font-medium">Ana Ruiz</span>

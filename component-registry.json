@@ -1938,7 +1938,7 @@
         ]
       },
       "premium": false,
-      "example": "---\nimport HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';\n---\n\n<p>Designed by\n  <HoverCard>\n    <a slot=\"trigger\" href=\"/team/ana\">Ana Ruiz</a>\n    <span class=\"block font-medium\">Ana Ruiz</span>\n    <span class=\"text-foreground-muted block text-sm\">Lead designer, 9 years at the studio.</span>\n  </HoverCard>\n</p>",
+      "example": "---\nimport HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';\n---\n\n<p>Designed by{' '}\n  <HoverCard>\n    <a slot=\"trigger\" href=\"/team/ana\">Ana Ruiz</a>\n    <span class=\"block font-medium\">Ana Ruiz</span>\n    <span class=\"text-foreground-muted block text-sm\">Lead designer, 9 years at the studio.</span>\n  </HoverCard>\n</p>",
       "useInstead": [
         "Use Tooltip for a short label on an icon button, and Popover for content a visitor opens on purpose (it works on touch).",
         "Its card is a <span>: give it phrasing content (span, strong, img), never a <div> or <p>, so it can sit inside a sentence."
