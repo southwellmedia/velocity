@@ -3090,7 +3090,7 @@ Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-Also accepts: `({ items: Feature[]; children?: never } \| { items: T[]; children: (feature: T, index: number) => unknown })`.
+Also accepts: `({ items: readonly Feature[]; children?: never } \| { items: readonly T[]; children: (feature: T, index: number) => unknown })`.
 
 Types:
 
@@ -3224,7 +3224,7 @@ Plans side by side: name, price, description, included features and a button, wi
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-Also accepts: `({ plans: Plan[]; children?: never } \| { plans: T[]; children: (plan: T, index: number) => unknown })`.
+Also accepts: `({ plans: readonly Plan[]; children?: never } \| { plans: readonly T[]; children: (plan: T, index: number) => unknown })`.
 
 Types:
 
@@ -3304,7 +3304,7 @@ A row of customer or partner logos under a short label, muted until hovered; imp
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-Also accepts: `({ logos: Logo[]; children?: never } \| { logos: T[]; children: (logo: T, index: number) => unknown })`.
+Also accepts: `({ logos: readonly Logo[]; children?: never } \| { logos: readonly T[]; children: (logo: T, index: number) => unknown })`.
 
 Types:
 
@@ -3495,7 +3495,7 @@ Dated events down a line (history, milestones): date, title and an optional line
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-Also accepts: `({ items: Event[]; children?: never } \| { items: T[]; children: (event: T, index: number) => unknown })`.
+Also accepts: `({ items: readonly Event[]; children?: never } \| { items: readonly T[]; children: (event: T, index: number) => unknown })`.
 
 Types:
 
@@ -3571,7 +3571,7 @@ People in a grid: portrait (MediaSlot or placeholder), name, role, an optional l
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-Also accepts: `({ people: Person[]; children?: never } \| { people: T[]; children: (person: T, index: number) => unknown })`.
+Also accepts: `({ people: readonly Person[]; children?: never } \| { people: readonly T[]; children: (person: T, index: number) => unknown })`.
 
 Types:
 

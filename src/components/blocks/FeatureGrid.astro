@@ -29,7 +29,7 @@ interface Feature {
 
 /** Plain features from `items`, or your own markup for each item from a function child */
 type Props<T = Feature> = Base &
-  ({ items: Feature[]; children?: never } | { items: T[]; children: (feature: T, index: number) => unknown });
+  ({ items: readonly Feature[]; children?: never } | { items: readonly T[]; children: (feature: T, index: number) => unknown });
 
 interface Base {
   columns?: 2 | 3 | 4;

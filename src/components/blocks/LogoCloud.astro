@@ -27,7 +27,7 @@ interface Logo {
 
 /** Plain logos from `logos`, or your own markup for each item from a function child */
 type Props<T = Logo> = Base &
-  ({ logos: Logo[]; children?: never } | { logos: T[]; children: (logo: T, index: number) => unknown });
+  ({ logos: readonly Logo[]; children?: never } | { logos: readonly T[]; children: (logo: T, index: number) => unknown });
 
 interface Base {
   /** A short line above the logos, e.g. "Trusted by teams at" */

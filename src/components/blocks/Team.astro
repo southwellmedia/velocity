@@ -36,7 +36,7 @@ interface Person {
 
 /** Plain portraits from `people`, or your own card for each item from a function child */
 type Props<T = Person> = Base &
-  ({ people: Person[]; children?: never } | { people: T[]; children: (person: T, index: number) => unknown });
+  ({ people: readonly Person[]; children?: never } | { people: readonly T[]; children: (person: T, index: number) => unknown });
 
 interface Base {
   /** Portraits per row from lg up */

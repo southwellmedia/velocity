@@ -25,7 +25,7 @@ interface Event {
 
 /** Plain events from `items`, or your own markup for each item from a function child */
 type Props<T = Event> = Base &
-  ({ items: Event[]; children?: never } | { items: T[]; children: (event: T, index: number) => unknown });
+  ({ items: readonly Event[]; children?: never } | { items: readonly T[]; children: (event: T, index: number) => unknown });
 
 interface Base {
   eyebrow?: string;
