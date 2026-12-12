@@ -13,9 +13,11 @@ import Icon from '../../primitives/Icon/Icon.astro';
 
 interface Props {
   class?: string;
+  /** An id for the button, such as one a test looks it up by. */
+  id?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, id } = Astro.props;
 const t = useTranslations(getLocale(Astro));
 ---
 
@@ -29,6 +31,7 @@ const t = useTranslations(getLocale(Astro));
     className
   )}
   aria-label={t('a11y.toggleTheme')}
+  id={id}
   data-theme-toggle
 >
   <!-- Sun in dark mode, moon in light mode -->

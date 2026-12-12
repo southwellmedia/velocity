@@ -1,10 +1,15 @@
 ---
-/** Kept so existing imports keep working; the toggle is ui/navigation/ThemeToggle. */
+/**
+ * Kept so existing imports keep working; the toggle is ui/navigation/ThemeToggle.
+ * Keeps the id="theme-toggle" this component always had: projects' own tests
+ * (tests/e2e/i18n.spec.ts) find the toggle by it.
+ */
 import ThemeToggle from '@/components/ui/navigation/ThemeToggle/ThemeToggle.astro';
 
 interface Props {
   class?: string;
+  id?: string;
 }
 ---
 
-<ThemeToggle {...Astro.props} />
+<ThemeToggle id="theme-toggle" {...Astro.props} />
