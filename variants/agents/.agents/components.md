@@ -41,7 +41,7 @@ This file lists every component Velocity ships. Read it before reading component
 | [Popover](#popover) | `@/components/ui/overlay/Popover/Popover.astro` | A small panel anchored to its button (details, a few actions), on the native popover attribute: Escape and outside clicks close it with no script; CSS anchor positioning keeps it beside the button. |
 | [Tabs](#tabs) | `@/components/ui/overlay/Tabs/Tabs.astro` | Horizontal tabs with keyboard navigation; panels are children marked data-tab-content="`<tab id>`". |
 | [VerticalTabs](#verticaltabs) | `@/components/ui/overlay/VerticalTabs/VerticalTabs.astro` | Side-list tabs with optional descriptions and icons that turn into a dropdown or bottom sheet on mobile; panels use data-tab-content. |
-| [Accordion](#accordion) | `@/components/ui/overlay/Accordion/Accordion.astro` | Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode. |
+| [Accordion](#accordion) | `@/components/ui/overlay/Accordion/Accordion.astro` | Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode. AccordionItem is one section with any markup in its title slot and body (job listings, a mobile nav disclosure); items sharing a name open one at a time. |
 | [Separator](#separator) | `@/components/ui/layout/Separator/Separator.astro` | Horizontal or vertical divider line, optionally with a centered label. |
 | [Icon](#icon) | `@/components/ui/primitives/Icon/Icon.astro` | Inline SVG icon: any Lucide icon by its kebab-case name (lucide.dev/icons), drawn at build time, plus a few brand marks, sized by preset. |
 | [CodeBlock](#codeblock) | `@/components/ui/content/CodeBlock/CodeBlock.astro` | Static code display with a window header, optional filename, line numbers and a copy button. |
@@ -56,6 +56,8 @@ This file lists every component Velocity ships. Read it before reading component
 | [ContactForm](#contactform) | `@/components/patterns/ContactForm.astro` | Complete contact form (name, email, subject, message) submitting to the `contact` Astro Action or an external endpoint, with localized labels, validation and status. |
 | [NewsletterForm](#newsletterform) | `@/components/patterns/NewsletterForm.astro` | Inline email signup form submitting to the `newsletter` Astro Action or an external endpoint, with localized status messages. |
 | [FormField](#formfield) | `@/components/patterns/FormField.astro` | Label, hint, error and required marker around a custom control passed in the input slot. |
+| [FieldError](#fielderror) | `@/components/patterns/FieldError.astro` | The empty, hidden line a form's script fills with one field's error (found by data-error-for), for fields checked by your own script. |
+| [Honeypot](#honeypot) | `@/components/patterns/Honeypot.astro` | A hidden field bots fill in and people never see; drop any submission that has it filled. |
 | [SearchInput](#searchinput) | `@/components/patterns/SearchInput.astro` | Search field (type="search") built from Input with a leading search icon; used by the Pagefind search page. |
 | [PasswordInput](#passwordinput) | `@/components/patterns/PasswordInput.astro` | Password field built from Input with a show/hide toggle button. |
 | [StatCard](#statcard) | `@/components/patterns/StatCard.astro` | Metric card with label, value, optional icon and an up/down/neutral trend line. |
@@ -67,7 +69,7 @@ This file lists every component Velocity ships. Read it before reading component
 | [GoogleMap](#googlemap) | `@/components/ui/data-display/GoogleMap/GoogleMap.astro` | Consent-aware Google Maps embed by coordinates or address; shows a setup prompt without PUBLIC_GOOGLE_MAPS_API_KEY and a placeholder until consent. |
 | [Section](#section) | `@/components/patterns/Section.astro` | Page section with standard spacing and width, an optional eyebrow/title/lead heading block, action slot, and tone (default, secondary, invert, brand), width and pad. A thin wrapper over blocks/Band. |
 | [PageHeader](#pageheader) | `@/components/patterns/PageHeader.astro` | Opening band for inner pages with eyebrow, title and lead; holds the page's only `<h1>`. |
-| [MediaSlot](#mediaslot) | `@/components/patterns/MediaSlot.astro` | Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a labelled placeholder until the photo exists. |
+| [MediaSlot](#mediaslot) | `@/components/patterns/MediaSlot.astro` | Optimized image from src/assets/photos/`<photo>` (or an imported image or address) at a fixed aspect ratio, or a placeholder in a neutral, brand or muted tone until the photo exists; a theme restyles every placeholder through its classes. |
 | [Band](#band) | `@/components/blocks/Band.astro` | Page band with tone (default, secondary, invert, brand), width (default, wide, narrow), padding, an optional eyebrow/title/lead heading and a background slot for a photo or texture layer. Every section renders one. |
 | [PageHero](#pagehero) | `@/components/blocks/PageHero.astro` | Opening band for inner pages: the page's only `<h1>`, eyebrow, lead, tone, size, and slots for breadcrumbs, content after the title and a wide-screen aside. |
 | [CtaBand](#ctaband) | `@/components/blocks/CtaBand.astro` | Closing call-to-action panel with a heading, lead and your buttons, on a brand, invert or secondary tone. |
@@ -75,14 +77,14 @@ This file lists every component Velocity ships. Read it before reading component
 | [Steps](#steps) | `@/components/blocks/Steps.astro` | Numbered how-it-works steps in columns or a list, in its own band or bare inside another layout. |
 | [Testimonials](#testimonials) | `@/components/blocks/Testimonials.astro` | Customer quotes in a grid of cards with name, role, optional avatar and star rating. |
 | [Hours](#hours) | `@/components/blocks/Hours.astro` | Opening hours table (days as row headers, times in tabular figures) with an optional note and per-row data attributes for a "today" highlight; in its own band or bare inside another layout. |
-| [FeatureGrid](#featuregrid) | `@/components/blocks/FeatureGrid.astro` | Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or on cards; in its own band or bare. |
+| [FeatureGrid](#featuregrid) | `@/components/blocks/FeatureGrid.astro` | Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or on cards; in its own band or bare. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout. |
 | [FeatureSplit](#featuresplit) | `@/components/blocks/FeatureSplit.astro` | One feature beside a picture: eyebrow, title, lead, checked points and buttons, with a MediaSlot or your own media; reverse alternates sides. |
-| [Pricing](#pricing) | `@/components/blocks/Pricing.astro` | Plans side by side: name, price, description, included features and a button, with one plan highlighted and an optional badge. |
-| [LogoCloud](#logocloud) | `@/components/blocks/LogoCloud.astro` | A row of customer or partner logos under a short label, muted until hovered; imported images or public/ paths. |
+| [Pricing](#pricing) | `@/components/blocks/Pricing.astro` | Plans side by side: name, price, description, included features and a button, with one plan highlighted and an optional badge. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout. |
+| [LogoCloud](#logocloud) | `@/components/blocks/LogoCloud.astro` | A row of customer or partner logos under a short label, muted until hovered; imported images or public/ paths. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout. |
 | [StatsBand](#statsband) | `@/components/blocks/StatsBand.astro` | A band of headline numbers, set large over their labels or as StatCards with icons and trends. |
 | [ContactSection](#contactsection) | `@/components/blocks/ContactSection.astro` | Heading and ways to reach you (icon, label, linked value) beside ContactForm on a card; extra content such as Hours in the default slot. |
-| [Timeline](#timeline) | `@/components/blocks/Timeline.astro` | Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare. |
-| [Team](#team) | `@/components/blocks/Team.astro` | People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links. |
+| [Timeline](#timeline) | `@/components/blocks/Timeline.astro` | Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout. |
+| [Team](#team) | `@/components/blocks/Team.astro` | People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout. |
 | [Breadcrumbs](#breadcrumbs) | `@/components/seo/Breadcrumbs.astro` | Breadcrumb trail with BreadcrumbList structured data; an item without href is the current page. |
 | [Breadcrumb](#breadcrumb) | `@/components/ui/navigation/Breadcrumb/Breadcrumb.astro` | Trail of links to the current page (aria-current="page"), chevron or slash separators, optional icons, and maxItems to fold a long middle into an ellipsis. |
 | [NavigationMenu](#navigationmenu) | `@/components/ui/navigation/NavigationMenu/NavigationMenu.astro` | Main links where some open a panel of links with icons and descriptions (one or two columns, optional footer link). Native popovers anchored to their buttons; opens on hover with a mouse, arrow keys along the bar and through a panel. |
@@ -1175,13 +1177,23 @@ Modal on the native `<dialog>` (showModal): focus containment, Escape, backdrop 
 |------|------|---------|----------|-------|
 | `id` | `string` |  | yes |  |
 | `title` | `string` |  |  |  |
+| `eyebrow` | `string` |  |  | A short line above the title |
 | `description` | `string` |  |  |  |
 | `label` | `string` |  |  | Accessible name when there is no visible title |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` |  |  |
 | `closedby` | `'any' \| 'closerequest' \| 'none'` | `'any'` |  | 'any': Escape and backdrop click close it (default). 'closerequest': Escape only. 'none': only your code closes it. |
 | `alert` | `boolean` | `false` |  | An urgent question that needs an answer (role="alertdialog"); see AlertDialog |
 | `hideClose` | `boolean` | `false` |  | Hide the close button in the corner |
+| `scroll` | `'dialog' \| 'body'` | `'dialog'` |  | What scrolls when the content is taller than the window: the whole dialog, or only the body under a header that stays |
+| `closeLabel` | `string` |  |  | The close button's accessible name; "Close" by default |
+| `headerClass` | `string` |  |  |  |
+| `eyebrowClass` | `string` |  |  |  |
+| `titleClass` | `string` |  |  |  |
+| `bodyClass` | `string` |  |  |  |
+| `closeClass` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `Omit<HTMLAttributes<'dialog'>, 'title'>`.
 
 **Slots:** `default`, `footer`
 
@@ -1223,13 +1235,21 @@ A panel that slides in and out from the left, right or bottom (filters, cart, me
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `id` | `string` |  | yes |  |
-| `title` | `string` |  | yes |  |
+| `title` | `string` |  |  | The heading; a `title` slot can stand in for its words |
+| `label` | `string` |  |  | Accessible name when there is no title (and so no header row) |
 | `description` | `string` |  |  |  |
-| `side` | `'left' \| 'right' \| 'bottom'` | `'right'` |  |  |
+| `side` | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |  |  |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |  |
+| `closeLabel` | `string` |  |  | The close button's accessible name; "Close" by default |
+| `headerClass` | `string` |  |  |  |
+| `titleClass` | `string` |  |  |  |
+| `bodyClass` | `string` |  |  |  |
+| `closeClass` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-**Slots:** `default`, `footer`
+Also accepts: `Omit<HTMLAttributes<'dialog'>, 'title'>`.
+
+**Slots:** `title`, `before`, `default`, `after`, `footer`
 
 ### Example
 
@@ -1416,6 +1436,7 @@ Side-list tabs with optional descriptions and icons that turn into a dropdown or
 | `defaultValue` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 | `mobileVariant` | `'dropdown' \| 'sheet'` |  |  | Mobile dropdown variant: 'dropdown' (default) or 'sheet' (bottom sheet) |
+| `split` | `'2xl' \| '4xl' \| '5xl'` |  |  | Container width at which the tabs move beside the content: 42rem (default), 56rem or 64rem |
 
 Types:
 
@@ -1462,20 +1483,20 @@ import VerticalTabs from '@/components/ui/overlay/VerticalTabs/VerticalTabs.astr
 
 ## Accordion
 
-Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode.
+Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode. AccordionItem is one section with any markup in its title slot and body (job listings, a mobile nav disclosure); items sharing a name open one at a time.
 
 - **Import:** `import Accordion from '@/components/ui/overlay/Accordion/Accordion.astro';`
 - **React island:** `import { Accordion } from '@/components/ui/overlay/Accordion/Accordion';`
 - **Registry id:** `accordion` · **Category:** UI Components / Overlay
 - **Uses:** Icon
-- **Files:** `src/components/ui/overlay/Accordion/Accordion.astro`, `src/components/ui/overlay/Accordion/accordion.variants.ts`, `src/components/ui/overlay/Accordion/index.ts`, `src/components/ui/overlay/Accordion/Accordion.tsx`
+- **Files:** `src/components/ui/overlay/Accordion/Accordion.astro`, `src/components/ui/overlay/Accordion/AccordionItem.astro`, `src/components/ui/overlay/Accordion/accordion.variants.ts`, `src/components/ui/overlay/Accordion/index.ts`, `src/components/ui/overlay/Accordion/Accordion.tsx`
 
 ### Props
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `items` | `AccordionItem[]` |  | yes |  |
-| `variant` | `'default' \| 'card'` | `'default'` |  |  |
+| `variant` | `'default' \| 'card' \| 'plain'` | `'default'` |  |  |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |  |
 | `exclusive` | `boolean` | `false` |  | Only allow one item open at a time |
 | `class` | `string` |  |  |  |
@@ -1498,7 +1519,7 @@ CVA definitions from `accordion.variants.ts`.
 
 | Variant | Options | Default |
 |---------|---------|---------|
-| `variant` | `default`, `card` | `default` |
+| `variant` | `default`, `card`, `plain` | `default` |
 
 `accordionTriggerVariants`:
 
@@ -2043,6 +2064,74 @@ import FormField from '@/components/patterns/FormField.astro';
 
 - Input, Textarea, Select, Checkbox and Switch have label/hint/error built in; use FormField only for custom controls.
 
+## FieldError
+
+The empty, hidden line a form's script fills with one field's error (found by data-error-for), for fields checked by your own script.
+
+- **Import:** `import FieldError from '@/components/patterns/FieldError.astro';`
+- **Registry id:** `field-error` · **Category:** Patterns
+- **Files:** `src/components/patterns/FieldError.astro`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `for` | `string` |  | yes | The field's name |
+| `id` | `string` | ``${field}-error`` |  | Its id, for the field's aria-describedby (default `<for>-error`) |
+| `class` | `string` |  |  |  |
+
+### Example
+
+```astro
+---
+import FieldError from '@/components/patterns/FieldError.astro';
+import Input from '@/components/ui/form/Input/Input.astro';
+---
+
+<form class="grid w-full max-w-sm gap-1">
+  <Input label="Email" name="email" type="email" required />
+  <FieldError for="email" />
+</form>
+```
+
+### Use instead
+
+- Input, Textarea and Select show their own errors; use FieldError when your own script reports errors under a field.
+
+## Honeypot
+
+A hidden field bots fill in and people never see; drop any submission that has it filled.
+
+- **Import:** `import Honeypot from '@/components/patterns/Honeypot.astro';`
+- **Registry id:** `honeypot` · **Category:** Patterns
+- **Files:** `src/components/patterns/Honeypot.astro`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `name` | `string` | `'honeypot'` |  | The field's name, as the form's handler checks it |
+
+### Example
+
+```astro
+---
+import Honeypot from '@/components/patterns/Honeypot.astro';
+import Input from '@/components/ui/form/Input/Input.astro';
+import Button from '@/components/ui/form/Button/Button.astro';
+---
+
+<form class="grid w-full max-w-sm gap-4">
+  <Input label="Email" name="email" type="email" required />
+  <Honeypot />
+  <Button type="submit">Subscribe</Button>
+</form>
+```
+
+### Use instead
+
+- ContactForm and NewsletterForm already carry one; add Honeypot to forms you build yourself.
+
 ## SearchInput
 
 Search field (type="search") built from Input with a leading search icon; used by the Pagefind search page.
@@ -2571,7 +2660,7 @@ import PageHeader from '@/components/patterns/PageHeader.astro';
 
 ## MediaSlot
 
-Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a labelled placeholder until the photo exists.
+Optimized image from src/assets/photos/`<photo>` (or an imported image or address) at a fixed aspect ratio, or a placeholder in a neutral, brand or muted tone until the photo exists; a theme restyles every placeholder through its classes.
 
 - **Import:** `import MediaSlot from '@/components/patterns/MediaSlot.astro';`
 - **Registry id:** `media-slot` · **Category:** Patterns
@@ -2586,8 +2675,10 @@ Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a l
 | `src` | `ImageMetadata \| string` |  |  | An imported image or an address; wins over `photo` |
 | `alt` | `string` | `''` |  |  |
 | `label` | `string` |  |  | What belongs here, shown on the placeholder |
-| `ratio` | `'16/10' \| '4/3' \| '4/5' \| 'fill'` | `'4/3'` |  | 'fill' covers the nearest positioned ancestor, so give that ancestor `relative` |
+| `ratio` | `'16/10' \| '16/9' \| '3/2' \| '4/3' \| '1/1' \| '4/5' \| '3/4' \| '21/9' \| 'fill'` | `'4/3'` |  | 'fill' covers the nearest positioned ancestor, so give that ancestor `relative` |
+| `sizes` | `string` |  |  | The image's `sizes`, for slots that don't fill half the window |
 | `icon` | `string` | `'image'` |  |  |
+| `tone` | `'neutral' \| 'brand' \| 'muted'` | `'neutral'` |  | Placeholder tone |
 | `priority` | `boolean` | `false` |  | Load straight away. Use for the first image on a page. |
 | `imageClass` | `string` |  |  | Extra classes for the image, such as object position |
 | `class` | `string` |  |  |  |
@@ -2976,7 +3067,7 @@ import Hours from '@/components/blocks/Hours.astro';
 
 ## FeatureGrid
 
-Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or on cards; in its own band or bare.
+Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or on cards; in its own band or bare. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.
 
 - **Import:** `import FeatureGrid from '@/components/blocks/FeatureGrid.astro';`
 - **Registry id:** `feature-grid` · **Category:** Sections
@@ -2987,7 +3078,6 @@ Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `items` | `Feature[]` |  | yes |  |
 | `columns` | `2 \| 3 \| 4` | `3` |  |  |
 | `variant` | `'plain' \| 'card'` | `'plain'` |  |  |
 | `eyebrow` | `string` |  |  |  |
@@ -2995,8 +3085,13 @@ Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or
 | `lead` | `string` |  |  |  |
 | `tone` | `BandTone` | `'default'` |  |  |
 | `bare` | `boolean` | `false` |  | Render only the grid, without a band |
+| `listClass` | `string` |  |  | Replaces the grid's own classes |
+| `itemClass` | `string` |  |  | Replaces each item's own classes |
+| `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the grid, such as data-reveal-group |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ items: readonly Feature[]; children?: never } \| { items: readonly T[]; children: (feature: T, index: number) => unknown })`.
 
 Types:
 
@@ -3009,6 +3104,26 @@ interface Feature {
   /** Makes the title a link */
   href?: string;
 }
+interface Base {
+  columns?: 2 | 3 | 4;
+  variant?: 'plain' | 'card';
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the grid, without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
+}
+type Props<T = Feature> = Base &
+  ({ items: readonly Feature[]; children?: never } | { items: readonly T[]; children: (feature: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3089,7 +3204,7 @@ import Button from '@/components/ui/form/Button/Button.astro';
 
 ## Pricing
 
-Plans side by side: name, price, description, included features and a button, with one plan highlighted and an optional badge.
+Plans side by side: name, price, description, included features and a button, with one plan highlighted and an optional badge. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.
 
 - **Import:** `import Pricing from '@/components/blocks/Pricing.astro';`
 - **Registry id:** `pricing` · **Category:** Sections
@@ -3100,14 +3215,19 @@ Plans side by side: name, price, description, included features and a button, wi
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `plans` | `Plan[]` |  | yes |  |
 | `note` | `string` |  |  | A line under the plans, e.g. taxes or a trial |
 | `eyebrow` | `string` |  |  |  |
 | `title` | `string` |  |  |  |
 | `lead` | `string` |  |  |  |
 | `tone` | `BandTone` | `'default'` |  |  |
+| `bare` | `boolean` | `false` |  | Render only the plans (and the note), without a band |
+| `listClass` | `string` |  |  | Replaces the grid's own classes |
+| `itemClass` | `string` |  |  | Replaces each item's own classes |
+| `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the grid, such as data-reveal-group |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ plans: readonly Plan[]; children?: never } \| { plans: readonly T[]; children: (plan: T, index: number) => unknown })`.
 
 Types:
 
@@ -3123,6 +3243,26 @@ interface Plan {
   highlighted?: boolean;
   badge?: string;
 }
+interface Base {
+  /** A line under the plans, e.g. taxes or a trial */
+  note?: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the plans (and the note), without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
+}
+type Props<T = Plan> = Base &
+  ({ plans: readonly Plan[]; children?: never } | { plans: readonly T[]; children: (plan: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3148,7 +3288,7 @@ import Pricing from '@/components/blocks/Pricing.astro';
 
 ## LogoCloud
 
-A row of customer or partner logos under a short label, muted until hovered; imported images or public/ paths.
+A row of customer or partner logos under a short label, muted until hovered; imported images or public/ paths. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.
 
 - **Import:** `import LogoCloud from '@/components/blocks/LogoCloud.astro';`
 - **Registry id:** `logo-cloud` · **Category:** Sections
@@ -3159,12 +3299,17 @@ A row of customer or partner logos under a short label, muted until hovered; imp
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `logos` | `Logo[]` |  | yes |  |
 | `label` | `string` |  |  | A short line above the logos, e.g. "Trusted by teams at" |
 | `tone` | `BandTone` | `'default'` |  |  |
 | `color` | `boolean` | `false` |  | Show logos in full colour instead of muted grey |
+| `bare` | `boolean` | `false` |  | Render only the label and the row, without a band |
+| `listClass` | `string` |  |  | Replaces the row's own classes |
+| `itemClass` | `string` |  |  | Replaces each item's own classes |
+| `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the row |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ logos: readonly Logo[]; children?: never } \| { logos: readonly T[]; children: (logo: T, index: number) => unknown })`.
 
 Types:
 
@@ -3174,6 +3319,25 @@ interface Logo {
   src: ImageMetadata | string;
   href?: string;
 }
+interface Base {
+  /** A short line above the logos, e.g. "Trusted by teams at" */
+  label?: string;
+  tone?: BandTone;
+  /** Show logos in full colour instead of muted grey */
+  color?: boolean;
+  /** Render only the label and the row, without a band */
+  bare?: boolean;
+  /** Replaces the row's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the row */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
+}
+type Props<T = Logo> = Base &
+  ({ logos: readonly Logo[]; children?: never } | { logos: readonly T[]; children: (logo: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3315,7 +3479,7 @@ import ContactSection from '@/components/blocks/ContactSection.astro';
 
 ## Timeline
 
-Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare.
+Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.
 
 - **Import:** `import Timeline from '@/components/blocks/Timeline.astro';`
 - **Registry id:** `timeline` · **Category:** Sections
@@ -3326,14 +3490,19 @@ Dated events down a line (history, milestones): date, title and an optional line
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `items` | `Event[]` |  | yes |  |
 | `eyebrow` | `string` |  |  |  |
 | `title` | `string` |  |  |  |
 | `lead` | `string` |  |  |  |
 | `tone` | `BandTone` | `'default'` |  |  |
 | `bare` | `boolean` | `false` |  | Render only the timeline, without a band |
+| `marker` | `boolean` | `true` |  | Draw the line and a dot for each item |
+| `listClass` | `string` |  |  | Replaces the list's own classes |
+| `itemClass` | `string` |  |  | Replaces each item's own classes |
+| `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the list, such as data-reveal-group |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ items: readonly Event[]; children?: never } \| { items: readonly T[]; children: (event: T, index: number) => unknown })`.
 
 Types:
 
@@ -3343,6 +3512,26 @@ interface Event {
   title: string;
   body?: string;
 }
+interface Base {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the timeline, without a band */
+  bare?: boolean;
+  /** Draw the line and a dot for each item */
+  marker?: boolean;
+  /** Replaces the list's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the list, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
+}
+type Props<T = Event> = Base &
+  ({ items: readonly Event[]; children?: never } | { items: readonly T[]; children: (event: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3368,7 +3557,7 @@ import Timeline from '@/components/blocks/Timeline.astro';
 
 ## Team
 
-People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links.
+People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.
 
 - **Import:** `import Team from '@/components/blocks/Team.astro';`
 - **Registry id:** `team` · **Category:** Sections
@@ -3379,14 +3568,19 @@ People in a grid: portrait (MediaSlot or placeholder), name, role, an optional l
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `people` | `Person[]` |  | yes |  |
 | `columns` | `3 \| 4` | `3` |  | Portraits per row from lg up |
 | `eyebrow` | `string` |  |  |  |
 | `title` | `string` |  |  |  |
 | `lead` | `string` |  |  |  |
 | `tone` | `BandTone` | `'default'` |  |  |
+| `bare` | `boolean` | `false` |  | Render only the grid, without a band |
+| `listClass` | `string` |  |  | Replaces the grid's own classes |
+| `itemClass` | `string` |  |  | Replaces each item's own classes, when a function draws the cards |
+| `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the grid, such as data-reveal-group |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ people: readonly Person[]; children?: never } \| { people: readonly T[]; children: (person: T, index: number) => unknown })`.
 
 Types:
 
@@ -3401,6 +3595,26 @@ interface Person {
   image?: ImageMetadata | string;
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
 }
+interface Base {
+  /** Portraits per row from lg up */
+  columns?: 3 | 4;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the grid, without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes, when a function draws the cards */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
+}
+type Props<T = Person> = Base &
+  ({ people: readonly Person[]; children?: never } | { people: readonly T[]; children: (person: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3672,6 +3886,7 @@ Native range input with label, live value (prefix/suffix, also read to screen re
 | `suffix` | `string` | `''` |  | Written after the shown value, such as "%" or " km" |
 | `marks` | `string[]` |  |  | Labels under the track, spread evenly from min to max |
 | `size` | `NonNullable<SliderVariants['size']>` | `'md'` |  |  |
+| `inputClass` | `string` |  |  | Classes added to the range input itself (a taller hit area: `h-11`) |
 
 Also accepts: `Omit<HTMLAttributes<'input'>, 'type' \| 'value' \| 'min' \| 'max' \| 'step' \| 'size'>`.
 

@@ -11,14 +11,20 @@
  *
  *   <Button data-dialog-open="delete-dialog">Delete</Button>
  *   <Dialog id="delete-dialog" title="Delete project?">…</Dialog>
+ *
+ * `eyebrow` sets a line above the title, the `*Class` props restyle each part,
+ * and other attributes land on the <dialog>, so a script can find it by them.
  */
 import { cn } from '@/lib/cn';
 import { getLocale, useTranslations } from '@/i18n';
 import Icon from '../../primitives/Icon/Icon.astro';
+import type { HTMLAttributes } from 'astro/types';
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'title'> {
   id: string;
   title?: string;
+  /** A short line above the title */
+  eyebrow?: string;
   description?: string;
   /** Accessible name when there is no visible title */
   label?: string;
@@ -29,10 +35,38 @@ interface Props {
   alert?: boolean;
   /** Hide the close button in the corner */
   hideClose?: boolean;
+  /** What scrolls when the content is taller than the window: the whole dialog, or only the body under a header that stays */
+  scroll?: 'dialog' | 'body';
+  /** The close button's accessible name; "Close" by default */
+  closeLabel?: string;
+  headerClass?: string;
+  eyebrowClass?: string;
+  titleClass?: string;
+  bodyClass?: string;
+  closeClass?: string;
   class?: string;
 }
 
-const { id, title, description, label, size = 'md', closedby = 'any', alert = false, hideClose = false, class: className } = Astro.props;
+const {
+  id,
+  title,
+  eyebrow,
+  description,
+  label,
+  size = 'md',
+  closedby = 'any',
+  alert = false,
+  hideClose = false,
+  scroll = 'dialog',
+  closeLabel,
+  headerClass,
+  eyebrowClass,
+  titleClass,
+  bodyClass,
+  closeClass,
+  class: className,
+  ...rest
+} = Astro.props;
 const t = useTranslations(getLocale(Astro));
 
 const sizes = {
@@ -48,6 +82,7 @@ const sizes = {
   class={cn(
     'velocity-dialog bg-background text-foreground border-border m-auto w-[calc(100%-2rem)] rounded-xl border p-0 shadow-xl',
     sizes[size],
+    scroll === 'body' && 'max-h-[min(90dvh,48rem)] flex-col overflow-hidden open:flex',
     className
   )}
   closedby={closedby}
@@ -56,6 +91,7 @@ const sizes = {
   aria-label={!title ? label : undefined}
   aria-describedby={description ? `${id}-description` : undefined}
   data-dialog
+  {...rest}
 >
   <!-- Close Button -->
   {!hideClose && <button
@@ -64,19 +100,21 @@ const sizes = {
       'absolute top-4 right-4',
       'text-foreground-muted hover:text-foreground',
       'transition-colors',
-      'focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:outline-none'
+      'focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:outline-none',
+      closeClass
     )}
     data-dialog-close
-    aria-label={t('a11y.close')}
+    aria-label={closeLabel ?? t('a11y.close')}
   >
     <Icon name="x" class="h-5 w-5" />
   </button>}
 
   <!-- Header -->
   {(title || description) && (
-    <div class="p-6 pb-0">
+    <div class={cn('p-6 pb-0', scroll === 'body' && 'shrink-0', headerClass)}>
+      {eyebrow && <p class={cn('text-foreground-muted m-0 mb-1 text-sm', eyebrowClass)}>{eyebrow}</p>}
       {title && (
-        <h2 id={`${id}-title`} class="text-foreground m-0 pr-8 text-lg font-semibold">
+        <h2 id={`${id}-title`} class={cn('text-foreground m-0 pr-8 text-lg font-semibold', titleClass)}>
           {title}
         </h2>
       )}
@@ -89,7 +127,7 @@ const sizes = {
   )}
 
   <!-- Content -->
-  <div class="p-6">
+  <div class={cn('p-6', scroll === 'body' && 'min-h-0 overflow-y-auto', bodyClass)}>
     <slot />
   </div>
 

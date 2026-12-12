@@ -9,28 +9,65 @@
  *
  *   <Button data-sheet-open="filters">Filters</Button>
  *   <Sheet id="filters" title="Filters" side="right">…</Sheet>
+ *
+ * A `title` slot replaces the title's words (a count beside them), a `before`
+ * slot holds rows that stay put between the header and the scrolling body (a
+ * status line, a progress bar), an `after` slot rows that stay put under it
+ * with no wrapper of their own (a total and a button a script can hide), and
+ * the `*Class` props restyle each part.
+ * Other attributes land on the <dialog>, so a script can find it by them.
+ * With `label` and no `title` it has no header row at all, for a panel whose
+ * own content leads (a search field with its own close button marked
+ * data-sheet-close).
  */
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import { getLocale, useTranslations } from '@/i18n';
 import { cn } from '@/lib/cn';
 
-interface Props {
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'title'> {
   id: string;
-  title: string;
+  /** The heading; a `title` slot can stand in for its words */
+  title?: string;
+  /** Accessible name when there is no title (and so no header row) */
+  label?: string;
   description?: string;
-  side?: 'left' | 'right' | 'bottom';
+  side?: 'left' | 'right' | 'top' | 'bottom';
   size?: 'sm' | 'md' | 'lg';
+  /** The close button's accessible name; "Close" by default */
+  closeLabel?: string;
+  headerClass?: string;
+  titleClass?: string;
+  bodyClass?: string;
+  closeClass?: string;
   class?: string;
 }
 
-const { id, title, description, side = 'right', size = 'md', class: className } = Astro.props;
+const {
+  id,
+  title,
+  label,
+  description,
+  side = 'right',
+  size = 'md',
+  closeLabel,
+  headerClass,
+  titleClass,
+  bodyClass,
+  closeClass,
+  class: className,
+  ...rest
+} = Astro.props;
 const t = useTranslations(getLocale(Astro));
 const widths = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-xl' };
 const placement = {
   left: cn('mr-auto h-full max-h-none w-full', widths[size]),
   right: cn('ml-auto h-full max-h-none w-full', widths[size]),
+  top: 'mb-auto w-full max-w-none max-h-[85vh] rounded-b-[var(--theme-radius-xl)]',
   bottom: 'mt-auto w-full max-w-none max-h-[85vh] rounded-t-[var(--theme-radius-xl)]',
 };
+const headed = Boolean(title || Astro.slots.has('title'));
 ---
 
 <dialog
@@ -39,27 +76,39 @@ const placement = {
   closedby="any"
   data-sheet
   data-side={side}
-  aria-labelledby={`${id}-title`}
+  aria-labelledby={headed ? `${id}-title` : undefined}
+  aria-label={headed ? undefined : label}
   aria-describedby={description ? `${id}-description` : undefined}
+  {...rest}
 >
   <div class="flex h-full max-h-[inherit] flex-col">
-    <div class="border-border flex items-start justify-between gap-4 border-b px-6 py-4">
-      <div>
-        <h2 id={`${id}-title`} class="text-foreground m-0 text-lg font-semibold">{title}</h2>
-        {description && <p id={`${id}-description`} class="text-foreground-muted mt-1 text-sm">{description}</p>}
+    {headed && (
+      <div class={cn('border-border flex items-start justify-between gap-4 border-b px-6 py-4', headerClass)}>
+        <div>
+          <h2 id={`${id}-title`} class={cn('text-foreground m-0 text-lg font-semibold', titleClass)}>
+            {Astro.slots.has('title') ? <slot name="title" /> : title}
+          </h2>
+          {description && <p id={`${id}-description`} class="text-foreground-muted mt-1 text-sm">{description}</p>}
+        </div>
+        <button
+          type="button"
+          class={cn(
+            'text-foreground-muted hover:text-foreground focus-visible:ring-ring -mr-2 grid size-9 place-items-center rounded-md focus-visible:ring-2 focus-visible:outline-none',
+            closeClass
+          )}
+          data-sheet-close
+          aria-label={closeLabel ?? t('a11y.close')}
+        >
+          <Icon name="x" size="md" />
+        </button>
       </div>
-      <button
-        type="button"
-        class="text-foreground-muted hover:text-foreground focus-visible:ring-ring -mr-2 grid size-9 place-items-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
-        data-sheet-close
-        aria-label={t('a11y.close')}
-      >
-        <Icon name="x" size="md" />
-      </button>
-    </div>
-    <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+    )}
+    {!headed && description && <p id={`${id}-description`} class="sr-only">{description}</p>}
+    <slot name="before" />
+    <div class={cn('min-h-0 flex-1 overflow-y-auto px-6 py-5', bodyClass)}>
       <slot />
     </div>
+    <slot name="after" />
     {Astro.slots.has('footer') && (
       <div class="border-border border-t px-6 py-4">
         <slot name="footer" />
@@ -100,6 +149,9 @@ const placement = {
   .velocity-sheet[data-side='right'] {
     translate: 100% 0;
   }
+  .velocity-sheet[data-side='top'] {
+    translate: 0 -100%;
+  }
   .velocity-sheet[data-side='bottom'] {
     translate: 0 100%;
   }
@@ -115,6 +167,9 @@ const placement = {
     }
     .velocity-sheet[data-side='right'][open] {
       translate: 100% 0;
+    }
+    .velocity-sheet[data-side='top'][open] {
+      translate: 0 -100%;
     }
     .velocity-sheet[data-side='bottom'][open] {
       translate: 0 100%;
@@ -141,12 +196,17 @@ const placement = {
       document.querySelectorAll<HTMLDialogElement>('dialog[data-sheet]').forEach((sheet) => {
         if (sheet.dataset.sheetInit) return;
         sheet.dataset.sheetInit = 'true';
+        // closedby="none": only your code closes it, so Escape's close request is cancelled
+        sheet.addEventListener('cancel', (e) => {
+          if (sheet.getAttribute('closedby') === 'none') e.preventDefault();
+        });
         let pressedOutside = false;
         sheet.addEventListener('pointerdown', (e) => {
           pressedOutside = outside(e, sheet);
         });
         sheet.addEventListener('pointerup', (e) => {
-          if (pressedOutside && outside(e, sheet)) sheet.close();
+          // Only a sheet that may be closed from outside (closedby="any", the default) closes
+          if (pressedOutside && outside(e, sheet) && sheet.getAttribute('closedby') === 'any') sheet.close();
         });
       });
     }

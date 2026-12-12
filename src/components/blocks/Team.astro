@@ -5,6 +5,15 @@
  * src/assets/photos/ (MediaSlot); `image` takes an imported image or an
  * address. With no picture for anyone, each person is a card with their
  * initials, so a team page looks finished before its photos exist.
+ * Renders in its own band, or `bare` inside another layout.
+ *
+ * Your own card: pass a function as the child and it draws each person in
+ * Team's grid (`listClass` replaces the grid's classes, `itemClass` each
+ * item's). `people` can then be any objects.
+ *
+ *   <Team people={agents} bare listClass="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+ *     {(agent) => <AgentCard agent={agent} />}
+ *   </Team>
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
@@ -25,20 +34,50 @@ interface Person {
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
 }
 
-interface Props {
-  people: Person[];
+/** Plain portraits from `people`, or your own card for each item from a function child */
+type Props<T = Person> = Base &
+  ({ people: readonly Person[]; children?: never } | { people: readonly T[]; children: (person: T, index: number) => unknown });
+
+interface Base {
   /** Portraits per row from lg up */
   columns?: 3 | 4;
   eyebrow?: string;
   title?: string;
   lead?: string;
   tone?: BandTone;
+  /** Render only the grid, without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes, when a function draws the cards */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
   id?: string;
   class?: string;
 }
 
-const { people, columns = 3, eyebrow, title, lead, tone = 'default', id, class: className } = Astro.props;
-const portraits = people.some((person) => person.photo || person.image);
+const {
+  people: given,
+  columns = 3,
+  eyebrow,
+  title,
+  lead,
+  tone = 'default',
+  bare = false,
+  listClass,
+  itemClass,
+  listAttrs,
+  id,
+  class: className,
+} = Astro.props;
+const cards = Astro.slots.has('default')
+  ? await Promise.all(given.map((person, index) => Astro.slots.render('default', [person, index])))
+  : undefined;
+const people = (cards ? [] : given) as Person[];
+const portraits = Boolean(cards) || people.some((person) => person.photo || person.image);
+const Wrapper = bare ? Fragment : Band;
+const band = bare ? {} : { id, eyebrow, title, lead, tone, class: className };
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -50,8 +89,12 @@ const linkClass =
   'text-foreground-muted hover:text-foreground hover:bg-secondary focus-visible:ring-ring grid size-9 place-items-center rounded-md focus-visible:ring-2 focus-visible:outline-none';
 ---
 
-<Band id={id} eyebrow={eyebrow} title={title} lead={lead} tone={tone} class={className}>
-  <ul class={cn('grid gap-6 sm:grid-cols-2', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3', portraits && 'gap-y-10')}>
+<Wrapper {...band}>
+  <ul
+    class={listClass ?? cn('grid gap-6 sm:grid-cols-2', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3', portraits && 'gap-y-10', bare && className)}
+    {...listAttrs}
+  >
+    {cards?.map((card) => <li class={itemClass ?? 'min-w-0'} set:html={card} />)}
     {
       people.map((person) => (
         <li class={cn('flex min-w-0 flex-col', portraits ? 'gap-4' : 'border-border bg-card gap-5 rounded-[var(--theme-radius-xl)] border p-6')}>
@@ -88,4 +131,4 @@ const linkClass =
       ))
     }
   </ul>
-</Band>
+</Wrapper>

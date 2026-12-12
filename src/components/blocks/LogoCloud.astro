@@ -2,7 +2,16 @@
 /**
  * A row of customer or partner logos under a short label. Logos are images:
  * an imported file (optimised by Astro) or a path in public/. They are muted
- * until hovered, and each logo's `name` is its alt text.
+ * until hovered, and each logo's `name` is its alt text. Renders in its own
+ * band, or `bare` inside another layout.
+ *
+ * Your own mark: pass a function as the child and it draws each logo in the
+ * row (a wordmark set in type, an inline SVG); `listClass` replaces the row's
+ * classes, `itemClass` each item's. `logos` can then be any objects.
+ *
+ *   <LogoCloud logos={clients} bare listClass="flex flex-wrap gap-x-11 gap-y-3.5">
+ *     {(client) => <Wordmark client={client} />}
+ *   </LogoCloud>
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
@@ -16,27 +25,56 @@ interface Logo {
   href?: string;
 }
 
-interface Props {
-  logos: Logo[];
+/** Plain logos from `logos`, or your own markup for each item from a function child */
+type Props<T = Logo> = Base &
+  ({ logos: readonly Logo[]; children?: never } | { logos: readonly T[]; children: (logo: T, index: number) => unknown });
+
+interface Base {
   /** A short line above the logos, e.g. "Trusted by teams at" */
   label?: string;
   tone?: BandTone;
   /** Show logos in full colour instead of muted grey */
   color?: boolean;
+  /** Render only the label and the row, without a band */
+  bare?: boolean;
+  /** Replaces the row's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the row */
+  listAttrs?: Record<string, string | boolean>;
   id?: string;
   class?: string;
 }
 
-const { logos, label, tone = 'default', color = false, id, class: className } = Astro.props;
+const {
+  logos: given,
+  label,
+  tone = 'default',
+  color = false,
+  bare = false,
+  listClass,
+  itemClass,
+  listAttrs,
+  id,
+  class: className,
+} = Astro.props;
+const marks = Astro.slots.has('default')
+  ? await Promise.all(given.map((logo, index) => Astro.slots.render('default', [logo, index])))
+  : undefined;
+const logos = (marks ? [] : given) as Logo[];
+const Section = bare ? Fragment : Band;
+const band = bare ? {} : { id, tone, pad: 'sm' as const, class: className };
 const logoClass = cn(
   'h-8 w-auto max-w-[9rem] object-contain transition-[filter,opacity] duration-200',
   !color && 'opacity-60 grayscale hover:opacity-100 hover:grayscale-0'
 );
 ---
 
-<Band id={id} tone={tone} pad="sm" class={className}>
+<Section {...band}>
   {label && <p class="text-foreground-muted mb-8 text-center text-sm font-medium">{label}</p>}
-  <ul class="flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
+  <ul class={listClass ?? cn('flex flex-wrap items-center justify-center gap-x-12 gap-y-8', bare && className)} {...listAttrs}>
+    {marks?.map((mark) => <li class={itemClass} set:html={mark} />)}
     {
       logos.map((logo) => {
         const img =
@@ -45,8 +83,8 @@ const logoClass = cn(
           ) : (
             <Image src={logo.src} alt={logo.name} class={logoClass} height={64} />
           );
-        return <li>{logo.href ? <a href={logo.href}>{img}</a> : img}</li>;
+        return <li class={itemClass}>{logo.href ? <a href={logo.href}>{img}</a> : img}</li>;
       })
     }
   </ul>
-</Band>
+</Section>

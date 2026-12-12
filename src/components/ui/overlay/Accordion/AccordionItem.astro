@@ -1,0 +1,67 @@
+---
+/**
+ * AccordionItem Component
+ * One collapsible section on native <details>/<summary>, for content richer
+ * than Accordion's text items: put anything in the title slot and the body.
+ * Items that share a `name` open one at a time.
+ */
+import { cn } from '@/lib/cn';
+import { accordionItemVariants, accordionTriggerVariants } from '@/components/ui/overlay/Accordion/accordion.variants';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+interface Props {
+  /** Plain title; use the title slot for richer markup */
+  title?: string;
+  open?: boolean;
+  /** Items sharing a name open one at a time */
+  name?: string;
+  variant?: 'default' | 'card' | 'plain';
+  size?: 'sm' | 'md' | 'lg';
+  /** Show the chevron (default true) */
+  icon?: boolean;
+  class?: string;
+  /** Replaces the trigger's own classes (layout, spacing, type) */
+  triggerClass?: string;
+  /** Replaces the body's own classes */
+  bodyClass?: string;
+  iconClass?: string;
+}
+
+const {
+  title,
+  open,
+  name,
+  variant = 'default',
+  size = 'md',
+  icon = true,
+  class: className,
+  triggerClass,
+  bodyClass,
+  iconClass,
+} = Astro.props;
+---
+
+<details class={cn('group/accordion', accordionItemVariants({ variant }), className)} open={open} name={name}>
+  <summary
+    class={cn(
+      triggerClass ?? accordionTriggerVariants({ size }),
+      'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
+    )}
+  >
+    {Astro.slots.has('title') ? <slot name="title" /> : title}
+    {icon && (
+      <Icon
+        name="chevron-down"
+        size="sm"
+        class={cn(
+          // Only this item's own chevron turns, not one of an item inside it
+          'text-foreground-muted shrink-0 transition-transform duration-200 [details[open]>summary>&]:rotate-180',
+          iconClass,
+        )}
+      />
+    )}
+  </summary>
+  <div class={bodyClass ?? 'text-foreground-muted pb-4 text-sm leading-relaxed'}>
+    <slot />
+  </div>
+</details>

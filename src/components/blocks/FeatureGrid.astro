@@ -3,6 +3,14 @@
  * Features as a grid: an icon, a title and a line or two each, in 2, 3 or 4
  * columns. `variant="card"` puts each one on a card; `plain` (default) keeps
  * them open. Renders in its own band, or `bare` inside another layout.
+ *
+ * Your own tile: pass a function as the child and it draws each item in the
+ * grid (`listClass` replaces the grid's classes, `itemClass` each item's).
+ * `items` can then be any objects.
+ *
+ *   <FeatureGrid items={services} bare listClass="grid grid-cols-2 gap-5 lg:grid-cols-4">
+ *     {(service, index) => <ServiceTile service={service} index={index} />}
+ *   </FeatureGrid>
  */
 import Card from '@/components/ui/data-display/Card/Card.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
@@ -19,8 +27,11 @@ interface Feature {
   href?: string;
 }
 
-interface Props {
-  items: Feature[];
+/** Plain features from `items`, or your own markup for each item from a function child */
+type Props<T = Feature> = Base &
+  ({ items: readonly Feature[]; children?: never } | { items: readonly T[]; children: (feature: T, index: number) => unknown });
+
+interface Base {
   columns?: 2 | 3 | 4;
   variant?: 'plain' | 'card';
   eyebrow?: string;
@@ -29,12 +40,18 @@ interface Props {
   tone?: BandTone;
   /** Render only the grid, without a band */
   bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
   id?: string;
   class?: string;
 }
 
 const {
-  items,
+  items: given,
   columns = 3,
   variant = 'plain',
   eyebrow,
@@ -42,43 +59,47 @@ const {
   lead,
   tone = 'default',
   bare = false,
+  listClass,
+  itemClass,
+  listAttrs,
   id,
   class: className,
 } = Astro.props;
+const tiles = Astro.slots.has('default')
+  ? await Promise.all(given.map((item, index) => Astro.slots.render('default', [item, index])))
+  : undefined;
+const items = (tiles ? [] : given) as Feature[];
+const Section = bare ? Fragment : Band;
+const band = bare ? {} : { id, eyebrow, title, lead, tone };
 const grid = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' };
 const Wrapper = variant === 'card' ? Card : 'div';
 ---
 
-{
-  bare ? (
-    <ul class={cn('grid gap-6', grid[columns], variant === 'plain' && 'gap-y-10', className)}>
-      {items.map((item) => (
-        <li class="min-w-0">
-          <Wrapper {...(variant === 'card' ? { padding: 'lg', class: 'h-full' } : { class: 'h-full' })}>
-            <div class="flex h-full flex-col gap-3">
-              {item.icon && (
-                <span class="bg-primary/10 text-primary grid size-10 place-items-center rounded-[var(--theme-radius-lg)]">
-                  <Icon name={item.icon} size="md" />
-                </span>
+<Section {...band}>
+  <ul class={listClass ?? cn('grid gap-6', grid[columns], variant === 'plain' && 'gap-y-10', className)} {...listAttrs}>
+    {tiles?.map((tile) => <li class={itemClass ?? 'min-w-0'} set:html={tile} />)}
+    {items.map((item) => (
+      <li class={itemClass ?? 'min-w-0'}>
+        <Wrapper {...(variant === 'card' ? { padding: 'lg', class: 'h-full' } : { class: 'h-full' })}>
+          <div class="flex h-full flex-col gap-3">
+            {item.icon && (
+              <span class="bg-primary/10 text-primary grid size-10 place-items-center rounded-[var(--theme-radius-lg)]">
+                <Icon name={item.icon} size="md" />
+              </span>
+            )}
+            <h3 class="font-display text-foreground m-0 text-lg font-bold">
+              {item.href ? (
+                <a href={item.href} class="hover:text-primary underline-offset-4 hover:underline">
+                  {item.title}
+                </a>
+              ) : (
+                item.title
               )}
-              <h3 class="font-display text-foreground m-0 text-lg font-bold">
-                {item.href ? (
-                  <a href={item.href} class="hover:text-primary underline-offset-4 hover:underline">
-                    {item.title}
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-              {item.body && <p class="text-foreground-secondary m-0 text-[0.9375rem]">{item.body}</p>}
-            </div>
-          </Wrapper>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <Band id={id} eyebrow={eyebrow} title={title} lead={lead} tone={tone}>
-      <Astro.self items={items} columns={columns} variant={variant} class={className} bare />
-    </Band>
-  )
-}
+            </h3>
+            {item.body && <p class="text-foreground-secondary m-0 text-[0.9375rem]">{item.body}</p>}
+          </div>
+        </Wrapper>
+      </li>
+    ))}
+  </ul>
+</Section>

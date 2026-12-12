@@ -730,11 +730,12 @@
     },
     "accordion": {
       "name": "Accordion",
-      "description": "Collapsible sections built on native <details>/<summary> (works without JS), with an exclusive single-open mode.",
+      "description": "Collapsible sections built on native <details>/<summary> (works without JS), with an exclusive single-open mode. AccordionItem is one section with any markup in its title slot and body (job listings, a mobile nav disclosure); items sharing a name open one at a time.",
       "category": "ui",
       "subcategory": "overlay",
       "files": [
         "src/components/ui/overlay/Accordion/Accordion.astro",
+        "src/components/ui/overlay/Accordion/AccordionItem.astro",
         "src/components/ui/overlay/Accordion/accordion.variants.ts",
         "src/components/ui/overlay/Accordion/index.ts",
         "src/components/ui/overlay/Accordion/Accordion.tsx"
@@ -926,7 +927,9 @@
         "utilities": [
           "cn"
         ],
-        "components": ["icon"]
+        "components": [
+          "icon"
+        ]
       },
       "premium": false,
       "useInstead": [
@@ -1067,6 +1070,42 @@
         "Input, Textarea, Select, Checkbox and Switch have label/hint/error built in; use FormField only for custom controls."
       ],
       "example": "---\nimport FormField from '@/components/patterns/FormField.astro';\n---\n\n<div class=\"grid w-full max-w-sm gap-5\">\n  <FormField label=\"Site address\" for=\"subdomain\" error=\"That address is taken. Try another.\" required>\n    <div slot=\"input\" class=\"border-destructive bg-background focus-within:ring-ring flex h-10 overflow-hidden rounded-lg border text-sm focus-within:ring-2\">\n      <input id=\"subdomain\" name=\"subdomain\" value=\"northline\" aria-invalid=\"true\" aria-describedby=\"subdomain-error\" class=\"min-w-0 flex-1 bg-transparent px-3 outline-none\" />\n      <span class=\"bg-background-secondary text-foreground-muted border-border flex items-center border-l px-3\">.velocity.site</span>\n    </div>\n  </FormField>\n  <FormField label=\"Launch date\" for=\"launch\" hint=\"We'll have a preview ready a week before.\">\n    <input slot=\"input\" id=\"launch\" type=\"date\" name=\"launch\" value=\"2027-02-01\" aria-describedby=\"launch-hint\" class=\"border-border bg-background text-foreground focus-visible:ring-ring h-10 w-full rounded-lg border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none\" />\n  </FormField>\n</div>"
+    },
+    "field-error": {
+      "name": "FieldError",
+      "description": "The empty, hidden line a form's script fills with one field's error (found by data-error-for), for fields checked by your own script.",
+      "category": "patterns",
+      "files": [
+        "src/components/patterns/FieldError.astro"
+      ],
+      "dependencies": {
+        "utilities": [
+          "cn"
+        ],
+        "components": []
+      },
+      "premium": false,
+      "useInstead": [
+        "Input, Textarea and Select show their own errors; use FieldError when your own script reports errors under a field."
+      ],
+      "example": "---\nimport FieldError from '@/components/patterns/FieldError.astro';\nimport Input from '@/components/ui/form/Input/Input.astro';\n---\n\n<form class=\"grid w-full max-w-sm gap-1\">\n  <Input label=\"Email\" name=\"email\" type=\"email\" required />\n  <FieldError for=\"email\" />\n</form>"
+    },
+    "honeypot": {
+      "name": "Honeypot",
+      "description": "A hidden field bots fill in and people never see; drop any submission that has it filled.",
+      "category": "patterns",
+      "files": [
+        "src/components/patterns/Honeypot.astro"
+      ],
+      "dependencies": {
+        "utilities": [],
+        "components": []
+      },
+      "premium": false,
+      "useInstead": [
+        "ContactForm and NewsletterForm already carry one; add Honeypot to forms you build yourself."
+      ],
+      "example": "---\nimport Honeypot from '@/components/patterns/Honeypot.astro';\nimport Input from '@/components/ui/form/Input/Input.astro';\nimport Button from '@/components/ui/form/Button/Button.astro';\n---\n\n<form class=\"grid w-full max-w-sm gap-4\">\n  <Input label=\"Email\" name=\"email\" type=\"email\" required />\n  <Honeypot />\n  <Button type=\"submit\">Subscribe</Button>\n</form>"
     },
     "search-input": {
       "name": "SearchInput",
@@ -1302,7 +1341,7 @@
     },
     "media-slot": {
       "name": "MediaSlot",
-      "description": "Optimized image from src/assets/photos/<photo> at a fixed aspect ratio, or a labelled placeholder until the photo exists.",
+      "description": "Optimized image from src/assets/photos/<photo> (or an imported image or address) at a fixed aspect ratio, or a placeholder in a neutral, brand or muted tone until the photo exists; a theme restyles every placeholder through its classes.",
       "category": "patterns",
       "files": [
         "src/components/patterns/MediaSlot.astro"
@@ -1475,7 +1514,7 @@
     },
     "feature-grid": {
       "name": "FeatureGrid",
-      "description": "Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or on cards; in its own band or bare.",
+      "description": "Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or on cards; in its own band or bare. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.",
       "category": "sections",
       "files": [
         "src/components/blocks/FeatureGrid.astro"
@@ -1521,7 +1560,7 @@
     },
     "pricing": {
       "name": "Pricing",
-      "description": "Plans side by side: name, price, description, included features and a button, with one plan highlighted and an optional badge.",
+      "description": "Plans side by side: name, price, description, included features and a button, with one plan highlighted and an optional badge. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.",
       "category": "sections",
       "files": [
         "src/components/blocks/Pricing.astro"
@@ -1546,7 +1585,7 @@
     },
     "logo-cloud": {
       "name": "LogoCloud",
-      "description": "A row of customer or partner logos under a short label, muted until hovered; imported images or public/ paths.",
+      "description": "A row of customer or partner logos under a short label, muted until hovered; imported images or public/ paths. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.",
       "category": "sections",
       "files": [
         "src/components/blocks/LogoCloud.astro"
@@ -1613,7 +1652,7 @@
     },
     "timeline": {
       "name": "Timeline",
-      "description": "Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare.",
+      "description": "Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.",
       "category": "sections",
       "files": [
         "src/components/blocks/Timeline.astro"
@@ -1634,7 +1673,7 @@
     },
     "team": {
       "name": "Team",
-      "description": "People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links.",
+      "description": "People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links. Pass a function as the child to draw each item with your own card in the section's grid (listClass, itemClass, listAttrs); bare renders it inside another layout.",
       "category": "sections",
       "files": [
         "src/components/blocks/Team.astro"

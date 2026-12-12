@@ -4,6 +4,14 @@
  * changelog summary. Each item has a date (any display text: "2024", "March
  * 2026"), a title and an optional line. List them in the order to read them.
  * Renders in its own band, or `bare` inside another layout.
+ *
+ * Your own entry: pass a function as the child and it draws each item on the
+ * line (`marker={false}` leaves out the line and dots, `listClass` replaces the
+ * list's classes, `itemClass` each item's). `items` can then be any objects.
+ *
+ *   <Timeline items={stages} bare marker={false} listClass="my-stages">
+ *     {(stage, index) => <Stage stage={stage} number={index + 1} />}
+ *   </Timeline>
  */
 import { cn } from '@/lib/cn';
 import Band from './Band.astro';
@@ -15,36 +23,68 @@ interface Event {
   body?: string;
 }
 
-interface Props {
-  items: Event[];
+/** Plain events from `items`, or your own markup for each item from a function child */
+type Props<T = Event> = Base &
+  ({ items: readonly Event[]; children?: never } | { items: readonly T[]; children: (event: T, index: number) => unknown });
+
+interface Base {
   eyebrow?: string;
   title?: string;
   lead?: string;
   tone?: BandTone;
   /** Render only the timeline, without a band */
   bare?: boolean;
+  /** Draw the line and a dot for each item */
+  marker?: boolean;
+  /** Replaces the list's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the list, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
   id?: string;
   class?: string;
 }
 
-const { items, eyebrow, title, lead, tone = 'default', bare = false, id, class: className } = Astro.props;
+const {
+  items: given,
+  eyebrow,
+  title,
+  lead,
+  tone = 'default',
+  bare = false,
+  marker = true,
+  listClass,
+  itemClass,
+  listAttrs,
+  id,
+  class: className,
+} = Astro.props;
+const entries = Astro.slots.has('default')
+  ? await Promise.all(given.map((item, index) => Astro.slots.render('default', [item, index])))
+  : undefined;
+const items = (entries ? [] : given) as Event[];
+const Section = bare ? Fragment : Band;
+const band = bare ? {} : { id, eyebrow, title, lead, tone, width: 'narrow' as const };
+const itemClasses = itemClass ?? (marker ? 'relative pb-10 pl-8 last:pb-0' : 'relative');
+const dot = 'bg-primary ring-background absolute top-1.5 -left-[5px] size-2.5 rounded-full ring-4';
 ---
 
-{
-  bare ? (
-    <ol class={cn('border-border relative ml-1.5 border-l', className)}>
-      {items.map((item) => (
-        <li class="relative pb-10 pl-8 last:pb-0">
-          <span class="bg-primary ring-background absolute top-1.5 -left-[5px] size-2.5 rounded-full ring-4" aria-hidden="true"></span>
-          <p class="text-primary m-0 text-xs font-bold tracking-[0.12em] uppercase">{item.date}</p>
-          <h3 class="font-display text-foreground mt-1.5 mb-0 text-lg font-bold">{item.title}</h3>
-          {item.body && <p class="text-foreground-secondary mt-1 mb-0 max-w-2xl text-[0.9375rem]">{item.body}</p>}
-        </li>
-      ))}
-    </ol>
-  ) : (
-    <Band id={id} eyebrow={eyebrow} title={title} lead={lead} tone={tone} width="narrow">
-      <Astro.self items={items} class={className} bare />
-    </Band>
-  )
-}
+<Section {...band}>
+  <ol class={listClass ?? cn(marker && 'border-border relative ml-1.5 border-l', className)} {...listAttrs}>
+    {entries?.map((entry) => (
+      <li class={itemClasses}>
+        {marker && <span class={dot} aria-hidden="true"></span>}
+        <Fragment set:html={entry} />
+      </li>
+    ))}
+    {items.map((item) => (
+      <li class={itemClasses}>
+        {marker && <span class={dot} aria-hidden="true"></span>}
+        <p class="text-primary m-0 text-xs font-bold tracking-[0.12em] uppercase">{item.date}</p>
+        <h3 class="font-display text-foreground mt-1.5 mb-0 text-lg font-bold">{item.title}</h3>
+        {item.body && <p class="text-foreground-secondary mt-1 mb-0 max-w-2xl text-[0.9375rem]">{item.body}</p>}
+      </li>
+    ))}
+  </ol>
+</Section>

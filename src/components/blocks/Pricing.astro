@@ -3,7 +3,16 @@
  * Plans side by side: name, price, a line of description, what's included and
  * a button. Mark one plan `highlighted` to set it apart, and give it a `badge`
  * such as "Most popular". Prices are display text, so write them as you want
- * them shown ("$29", "Free", "Let's talk").
+ * them shown ("$29", "Free", "Let's talk"). Renders in its own band, or
+ * `bare` inside another layout.
+ *
+ * Your own card: pass a function as the child and it draws each plan in the
+ * grid (`listClass` replaces the grid's classes, `itemClass` each item's).
+ * `plans` can then be any objects.
+ *
+ *   <Pricing plans={packages} bare listClass="grid gap-5 lg:grid-cols-3">
+ *     {(pkg) => <PackageCard package={pkg} />}
+ *   </Pricing>
  */
 import Badge from '@/components/ui/data-display/Badge/Badge.astro';
 import Card from '@/components/ui/data-display/Card/Card.astro';
@@ -25,27 +34,59 @@ interface Plan {
   badge?: string;
 }
 
-interface Props {
-  plans: Plan[];
+/** Plain plans from `plans`, or your own markup for each item from a function child */
+type Props<T = Plan> = Base &
+  ({ plans: readonly Plan[]; children?: never } | { plans: readonly T[]; children: (plan: T, index: number) => unknown });
+
+interface Base {
   /** A line under the plans, e.g. taxes or a trial */
   note?: string;
   eyebrow?: string;
   title?: string;
   lead?: string;
   tone?: BandTone;
+  /** Render only the plans (and the note), without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
   id?: string;
   class?: string;
 }
 
-const { plans, note, eyebrow, title, lead, tone = 'default', id, class: className } = Astro.props;
-const columns = plans.length >= 4 ? 'lg:grid-cols-4' : plans.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
+const {
+  plans: given,
+  note,
+  eyebrow,
+  title,
+  lead,
+  tone = 'default',
+  bare = false,
+  listClass,
+  itemClass,
+  listAttrs,
+  id,
+  class: className,
+} = Astro.props;
+const cards = Astro.slots.has('default')
+  ? await Promise.all(given.map((plan, index) => Astro.slots.render('default', [plan, index])))
+  : undefined;
+const plans = (cards ? [] : given) as Plan[];
+const count = given.length;
+const columns = count >= 4 ? 'lg:grid-cols-4' : count === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
+const Section = bare ? Fragment : Band;
+const band = bare ? {} : { id, eyebrow, title, lead, tone, centered: !!title, class: className };
 ---
 
-<Band id={id} eyebrow={eyebrow} title={title} lead={lead} tone={tone} centered={!!title} class={className}>
-  <ul class={cn('grid items-stretch gap-6 md:grid-cols-2', columns)}>
+<Section {...band}>
+  <ul class={listClass ?? cn('grid items-stretch gap-6 md:grid-cols-2', columns, bare && className)} {...listAttrs}>
+    {cards?.map((card) => <li class={itemClass ?? 'min-w-0'} set:html={card} />)}
     {
       plans.map((plan) => (
-        <li class="min-w-0">
+        <li class={itemClass ?? 'min-w-0'}>
           <Card padding="lg" class={cn('flex h-full flex-col gap-6', plan.highlighted && 'border-primary ring-primary ring-1')}>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-display text-foreground m-0 text-lg font-bold">{plan.name}</h3>
@@ -79,4 +120,4 @@ const columns = plans.length >= 4 ? 'lg:grid-cols-4' : plans.length === 3 ? 'lg:
     }
   </ul>
   {note && <p class="text-foreground-muted mt-8 text-center text-sm">{note}</p>}
-</Band>
+</Section>

@@ -1,7 +1,8 @@
 ---
 /**
  * Where this page sits in the site: a trail of links that ends at the current
- * page (marked aria-current="page"). Long trails fold their middle into an
+ * page (marked aria-current="page"), its nav marked data-breadcrumb for a
+ * skin to find. Long trails fold their middle into an
  * ellipsis with maxItems. For the matching search-engine markup, use
  * seo/Breadcrumbs, which renders this and adds the JSON-LD.
  *
@@ -39,7 +40,7 @@ const shown: Shown[] =
 const last = shown.length - 1;
 ---
 
-<nav aria-label={t('a11y.breadcrumb')} class={className}>
+<nav aria-label={t('a11y.breadcrumb')} class={className} data-breadcrumb="">
   <ol class="flex flex-wrap items-center gap-1.5 break-words">
     {
       shown.map((item, index) => (

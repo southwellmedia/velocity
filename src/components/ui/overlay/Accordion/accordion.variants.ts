@@ -7,6 +7,7 @@ export const accordionItemVariants = cva(
       variant: {
         default: '',
         card: 'border rounded-lg mb-2 last:mb-0 px-4',
+        plain: 'border-0',
       },
     },
     defaultVariants: {
