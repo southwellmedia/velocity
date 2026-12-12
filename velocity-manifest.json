@@ -1,5 +1,5 @@
 {
-  "version": "2.10.0",
+  "version": "2.10.1",
   "minCliVersion": "2.0.0",
   "files": {
     "safe": [
@@ -586,6 +586,12 @@
       "toVersion": "2.10.0",
       "title": "Velocity UI: 15 new components, quality pass, shadcn registry",
       "description": "New components arrive in src/components/ui/. Breadcrumbs, the theme toggle and blog posts now use the new Breadcrumb, ThemeToggle and Prose components; they look the same. New UI strings in ui.ts (a11y.* and form.noResults, form.showOptions) follow your translations if you override them. FormField (yours, in src/components/patterns/) is not replaced: if your copy uses `slot=\"input\"` with an id, the label isn't linked to the field. Velocity's new version takes `for=\"<field id>\"`, so copy it from a new project if you want the fix. Nothing else needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.10.1",
+      "title": "HoverCard and Tooltip work on touch screens",
+      "description": "Nothing needs doing."
     }
   ],
   "scaffold": {

@@ -200,6 +200,35 @@ test.describe('HoverCard', () => {
   });
 });
 
+test.describe('HoverCard and Tooltip on a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  test('the first tap opens the card, the next follows the link, a tap outside closes it', async ({ page }) => {
+    await open(page);
+    const link = page.locator('#more').getByRole('link', { name: 'Ana Ruiz' });
+    const card = page.getByText('Lead designer, nine years at the studio.');
+    const before = page.url();
+    await link.tap();
+    await expect(card).toBeVisible();
+    expect(page.url()).toBe(before);
+    await page.locator('h1').first().tap();
+    await expect(card).toBeHidden();
+    await link.tap();
+    await expect(card).toBeVisible();
+    await link.tap();
+    await expect(page).toHaveURL(/#more$/);
+  });
+
+  test('a tap shows a tooltip for a moment', async ({ page }) => {
+    await open(page);
+    const wrapper = page.locator('[data-tooltip]').first();
+    const tip = wrapper.locator('[data-tooltip-content]');
+    await wrapper.tap();
+    await expect(tip).toHaveClass(/visible/);
+    await expect(tip).not.toHaveClass(/visible/, { timeout: 4000 });
+  });
+});
+
 test.describe('ScrollArea', () => {
   test('scrolls with the keyboard', async ({ page }) => {
     await open(page);

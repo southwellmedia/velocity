@@ -2,8 +2,9 @@
 /**
  * A preview card that opens while the pointer rests on a link or the link has
  * keyboard focus: a person's profile behind their name, a listing behind its
- * address. It is extra, never essential, since touch screens and many visitors
- * won't see it; the link itself must lead to the same detail.
+ * address. It is extra, never essential: the link itself must lead to the same
+ * detail. On a touch screen the first tap on the link opens the card and a
+ * second tap follows the link; a tap anywhere else closes it.
  *
  * The card is a manual popover in the top layer, anchored to the link. It opens
  * after a short pause, stays while the pointer travels onto it (so its own links
@@ -98,6 +99,33 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
         }, closeDelay);
       });
     }
+    // Touch has no hover: the first tap opens the card instead of following the
+    // link, the next tap follows it, and a tap outside closes it.
+    // (Safari's click is no PointerEvent, so the tap's pointer type is kept here.)
+    let touched = false;
+    let touchedOpen = false;
+    trigger.addEventListener('pointerdown', (event) => {
+      touched = event.pointerType === 'touch';
+      if (touched) touchedOpen = panel.matches(':popover-open');
+    });
+    trigger.addEventListener('pointercancel', () => {
+      touched = false;
+    });
+    trigger.addEventListener('click', (event) => {
+      const touch = touched;
+      touched = false;
+      // A click from the keyboard (detail 0) always follows the link.
+      if (!touch || touchedOpen || event.detail === 0) return;
+      event.preventDefault();
+      window.clearTimeout(timer);
+      open();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || !panel.matches(':popover-open')) return;
+      if (root.contains(event.target as Node)) return;
+      window.clearTimeout(timer);
+      close();
+    });
     trigger.addEventListener('focus', () => {
       if (dismissed) dismissed = false;
       else later(open, openDelay);

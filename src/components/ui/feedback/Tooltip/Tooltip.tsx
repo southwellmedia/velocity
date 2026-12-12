@@ -23,35 +23,56 @@ export function Tooltip({
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function clearTimers() {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (touchRef.current) clearTimeout(touchRef.current);
+    timeoutRef.current = null;
+    touchRef.current = null;
+  }
 
   function show() {
+    // A tap already showed it; focus from that tap must not show it again later.
+    if (touchRef.current) return;
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setVisible(true);
     }, delay);
   }
 
   function hide() {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
+    clearTimers();
     setVisible(false);
   }
 
+  // A touch screen has no hover: a tap shows the tip for a moment, then it goes.
+  function showForTouch() {
+    clearTimers();
+    setVisible(true);
+    touchRef.current = setTimeout(() => {
+      touchRef.current = null;
+      setVisible(false);
+    }, 1800);
+  }
+
   useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
+    return clearTimers;
   }, []);
 
   return (
     <span
       className={cn('tooltip-wrapper', className)}
       data-tooltip-position={position}
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') show();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'touch') hide();
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType === 'touch') showForTouch();
+      }}
       onFocus={show}
       onBlur={hide}
     >

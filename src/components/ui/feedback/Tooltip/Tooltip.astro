@@ -42,8 +42,13 @@ const { content, position = 'top', delay = 200, class: className, ...attrs } = A
       const tooltip = wrapper.querySelector<HTMLElement>('[data-tooltip-content]');
       const delay = parseInt(wrapper.getAttribute('data-tooltip-delay') || '200', 10);
       let timeout: ReturnType<typeof setTimeout>;
+      let touchTimer: ReturnType<typeof setTimeout>;
+      let touching = false;
 
       function show() {
+        // A tap already showed it; focus from that tap must not show it again later.
+        if (touching) return;
+        clearTimeout(timeout);
         timeout = setTimeout(() => {
           tooltip?.classList.add('visible');
         }, delay);
@@ -51,11 +56,24 @@ const { content, position = 'top', delay = 200, class: className, ...attrs } = A
 
       function hide() {
         clearTimeout(timeout);
+        clearTimeout(touchTimer);
+        touching = false;
         tooltip?.classList.remove('visible');
       }
 
-      wrapper.addEventListener('mouseenter', show);
-      wrapper.addEventListener('mouseleave', hide);
+      // A mouse or pen shows it on hover. A touch shows it on tap for a moment,
+      // since a finger never leaves (and the browser's emulated mouse events
+      // would leave it open).
+      wrapper.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show());
+      wrapper.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && hide());
+      wrapper.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        clearTimeout(timeout);
+        clearTimeout(touchTimer);
+        tooltip?.classList.add('visible');
+        touching = true;
+        touchTimer = setTimeout(hide, 1800);
+      });
       wrapper.addEventListener('focusin', show);
       wrapper.addEventListener('focusout', hide);
     });
