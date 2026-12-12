@@ -146,13 +146,22 @@ const sizes = {
     }
 
     if (document.documentElement.dataset.dialogsInit) return;
+
+    // A dialog keeps its last returnValue when closed without one (Cancel,
+    // Escape), so clear it on every opening: an earlier "confirm" must not be
+    // read as this opening's answer.
+    const show = (dialog: HTMLDialogElement | null | undefined) => {
+      if (!dialog || dialog.open) return;
+      dialog.returnValue = '';
+      dialog.showModal();
+    };
     document.documentElement.dataset.dialogsInit = 'true';
 
     document.addEventListener('click', (event) => {
       const target = event.target as Element;
       const opener = target.closest<HTMLElement>('[data-dialog-open]');
       if (opener) {
-        findDialog(opener.dataset.dialogOpen ?? '')?.showModal();
+        show(findDialog(opener.dataset.dialogOpen ?? ''));
         return;
       }
       const closer = target.closest<HTMLElement>('[data-dialog-close]');
@@ -162,10 +171,7 @@ const sizes = {
       }
     });
 
-    w.openDialog = (id: string) => {
-      const dialog = findDialog(id);
-      if (dialog && !dialog.open) dialog.showModal();
-    };
+    w.openDialog = (id: string) => show(findDialog(id));
     w.closeDialog = (id: string) => findDialog(id)?.close();
   }
 

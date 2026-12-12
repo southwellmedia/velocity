@@ -22,7 +22,7 @@ export interface BreadcrumbItem {
 interface Props {
   items: BreadcrumbItem[];
   separator?: 'chevron' | 'slash';
-  /** Show at most this many items; the ones after the first fold into "…" */
+  /** Show the first item and the last maxItems - 1, with "…" between (2 or more; the "…" is not counted) */
   maxItems?: number;
   size?: NonNullable<BreadcrumbVariants['size']>;
   class?: string;

@@ -90,6 +90,7 @@ const en = {
   },
   form: {
     noResults: 'No results',
+    chooseOption: 'Choose an option from the list.',
     showOptions: 'Show options',
     name: 'Name',
     email: 'Email',
@@ -242,6 +243,7 @@ const es: DeepPartial<UIStrings> = {
   },
   form: {
     noResults: 'Sin resultados',
+    chooseOption: 'Elige una opción de la lista.',
     showOptions: 'Mostrar opciones',
     name: 'Nombre',
     email: 'Correo electrónico',
@@ -390,6 +392,7 @@ const fr: DeepPartial<UIStrings> = {
   },
   form: {
     noResults: 'Aucun résultat',
+    chooseOption: 'Choisissez une option dans la liste.',
     showOptions: 'Afficher les options',
     name: 'Nom',
     email: 'E-mail',

@@ -90,7 +90,14 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
       class={cn(inputVariants({ size }), 'pr-10 pl-3', error && 'border-destructive focus-visible:ring-destructive')}
       data-combobox-input
     />
-    <input type="hidden" name={name} value={chosen?.value ?? ''} data-combobox-value />
+    <input
+      type="hidden"
+      name={name}
+      value={chosen?.value ?? ''}
+      disabled={disabled}
+      data-combobox-value
+      data-invalid-message={t('form.chooseOption')}
+    />
     <button
       type="button"
       tabindex="-1"
@@ -156,10 +163,37 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
     const options = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
     let stopAnchor = () => {};
     let active: HTMLElement | undefined;
+    // The value chosen last, and the one the page was drawn with (for reset).
+    // A hidden input's defaultValue follows its value, so it can't be used.
+    const initial = hidden.value;
+    let committed = hidden.value;
 
     const visible = () => options.filter((o) => !o.hidden && o.getAttribute('aria-disabled') !== 'true');
     const isOpen = () => input.getAttribute('aria-expanded') === 'true';
-    const chosenLabel = () => options.find((o) => o.dataset.value === hidden.value)?.dataset.label ?? '';
+    const labelOf = (value: string) => options.find((o) => o.dataset.value === value)?.dataset.label ?? '';
+    const exactMatch = (text: string) => {
+      const typed = text.trim().toLowerCase();
+      return options.find(
+        (o) => (o.dataset.label ?? '').toLowerCase() === typed && o.getAttribute('aria-disabled') !== 'true'
+      );
+    };
+
+    function select(value: string) {
+      hidden!.value = value;
+      for (const o of options) o.setAttribute('aria-selected', String(o.dataset.value === value));
+    }
+
+    // What is submitted always matches the text: an exact label submits its
+    // option, empty text submits nothing (required catches it), and anything
+    // else is invalid, so pressing Enter can't send a stale or empty value.
+    function validate() {
+      const text = input!.value.trim();
+      const exact = exactMatch(text);
+      if (exact) select(exact.dataset.value ?? '');
+      else if (!text) select('');
+      else hidden!.value = '';
+      input!.setCustomValidity(text && !exact ? (hidden!.dataset.invalidMessage ?? '') : '');
+    }
 
     function setActive(option: HTMLElement | undefined) {
       active?.removeAttribute('data-active');
@@ -205,6 +239,7 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
       if (option.getAttribute('aria-disabled') === 'true') return;
       for (const o of options) o.setAttribute('aria-selected', String(o === option));
       hidden!.value = option.dataset.value ?? '';
+      committed = hidden!.value;
       input!.value = option.dataset.label ?? '';
       input!.setCustomValidity('');
       hidden!.dispatchEvent(new Event('change', { bubbles: true }));
@@ -216,13 +251,15 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
       const items = visible();
       if (!items.length) return;
       const index = active ? items.indexOf(active) : -1;
-      setActive(items[(index + step + items.length) % items.length]);
+      if (index === -1) setActive(step > 0 ? items[0] : items.at(-1));
+      else setActive(items[(index + step + items.length) % items.length]);
     }
 
     input.addEventListener('input', () => {
       open();
       filter(input.value);
       setActive(visible()[0]);
+      validate();
     });
 
     input.addEventListener('keydown', (event) => {
@@ -258,8 +295,8 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
           } else if (input.value) {
             event.preventDefault();
             input.value = '';
-            hidden.value = '';
-            for (const o of options) o.setAttribute('aria-selected', 'false');
+            committed = '';
+            validate();
             filter('');
           }
           break;
@@ -275,13 +312,15 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
       requestAnimationFrame(() => {
         if (root.contains(document.activeElement)) return;
         close();
-        const typed = input.value.trim().toLowerCase();
-        const exact = options.find((o) => (o.dataset.label ?? '').toLowerCase() === typed && o.getAttribute('aria-disabled') !== 'true');
-        if (exact && exact.dataset.value !== hidden.value) choose(exact);
-        else if (!typed) {
-          hidden.value = '';
-          for (const o of options) o.setAttribute('aria-selected', 'false');
-        } else input.value = chosenLabel();
+        const exact = exactMatch(input.value);
+        if (exact) choose(exact);
+        else if (!input.value.trim()) {
+          committed = '';
+          validate();
+        } else {
+          input.value = labelOf(committed);
+          validate();
+        }
         filter('');
       });
     });
@@ -312,9 +351,10 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
 
     input.form?.addEventListener('reset', () =>
       requestAnimationFrame(() => {
-        hidden.value = hidden.defaultValue;
-        input.value = chosenLabel();
-        for (const o of options) o.setAttribute('aria-selected', String(o.dataset.value === hidden.value));
+        committed = initial;
+        select(initial);
+        input.value = labelOf(initial);
+        input.setCustomValidity('');
       })
     );
   }

@@ -38,7 +38,10 @@ test.describe('Combobox', () => {
     await expect(input).toHaveAttribute('aria-activedescendant', (await first.getAttribute('id'))!);
     await input.press('ArrowDown');
     const second = page.locator('#more').getByRole('option', { name: 'Brazil' });
-    await expect(input).toHaveAttribute('aria-activedescendant', (await second.getAttribute('id'))!);
+    await expect(input).toHaveAttribute(
+      'aria-activedescendant',
+      (await second.getAttribute('id'))!
+    );
     await input.press('Escape');
     await expect(input).toHaveAttribute('aria-expanded', 'false');
     await input.fill('ja');
@@ -55,8 +58,26 @@ test.describe('Combobox', () => {
     await page.locator('#more').getByRole('option', { name: 'Japan' }).click();
     await expect(input).toHaveValue('Japan');
     await input.fill('zzz');
+    // While the text matches nothing, the field is invalid and submits no stale value.
+    expect(await input.evaluate((el: HTMLInputElement) => el.validity.customError)).toBe(true);
+    await expect(page.locator('input[name="demo-country"]')).toHaveValue('');
     await page.locator('body').click({ position: { x: 5, y: 5 } });
     await expect(input).toHaveValue('Japan');
+    await expect(page.locator('input[name="demo-country"]')).toHaveValue('jp');
+    expect(await input.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
+  });
+
+  test('ArrowUp on a closed list starts at the last option', async ({ page }) => {
+    await open(page);
+    const input = page.locator('#more').getByRole('combobox', { name: 'Country' });
+    await input.focus();
+    await input.press('ArrowUp');
+    const options = page
+      .locator('#more')
+      .getByRole('listbox', { name: 'Country' })
+      .getByRole('option');
+    const last = options.last();
+    await expect(input).toHaveAttribute('aria-activedescendant', (await last.getAttribute('id'))!);
   });
 });
 
@@ -120,7 +141,20 @@ test.describe('AlertDialog', () => {
     const dialog = page.getByRole('alertdialog', { name: 'Delete this site?' });
     await dialog.getByRole('button', { name: 'Delete site' }).click();
     await expect(dialog).toBeHidden();
-    expect(await page.evaluate(() => (document.getElementById('demo-alert-dialog') as HTMLDialogElement).returnValue)).toBe('confirm');
+    expect(
+      await page.evaluate(
+        () => (document.getElementById('demo-alert-dialog') as HTMLDialogElement).returnValue
+      )
+    ).toBe('confirm');
+    // Opened again and cancelled, the earlier "confirm" must not be read as this answer.
+    await page.getByRole('button', { name: 'Delete site' }).first().click();
+    await dialog.getByRole('button', { name: 'Keep it' }).click();
+    await expect(dialog).toBeHidden();
+    expect(
+      await page.evaluate(
+        () => (document.getElementById('demo-alert-dialog') as HTMLDialogElement).returnValue
+      )
+    ).toBe('');
   });
 });
 
@@ -172,12 +206,15 @@ test.describe('ScrollArea', () => {
     const region = page.getByRole('region', { name: 'Release notes' });
     await region.focus();
     await region.press('End');
-    expect(await region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    // The browser may scroll smoothly, so wait for it rather than reading once.
+    await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
 });
 
 test.describe('Dialog', () => {
-  test('opens from its button, traps nothing by hand, returns focus on Escape', async ({ page }) => {
+  test('opens from its button, traps nothing by hand, returns focus on Escape', async ({
+    page,
+  }) => {
     await open(page);
     const opener = page.getByRole('button', { name: 'Open Dialog' });
     await opener.click();
@@ -217,12 +254,20 @@ test.describe('Dropdown', () => {
 
 // The new components, open and closed, in both colour schemes.
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`components have no serious accessibility violations in ${colorScheme} mode`, async ({ page }) => {
+  test(`components have no serious accessibility violations in ${colorScheme} mode`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
     await page.goto('/components');
-    await page.evaluate((dark) => document.documentElement.classList.toggle('dark', dark), colorScheme === 'dark');
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle('dark', dark),
+      colorScheme === 'dark'
+    );
     const scan = async () => {
-      const { violations } = await new AxeBuilder({ page }).include('#more').withTags(['wcag2a', 'wcag2aa']).analyze();
+      const { violations } = await new AxeBuilder({ page })
+        .include('#more')
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze();
       return violations
         .filter((v) => v.impact === 'serious' || v.impact === 'critical')
         .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);

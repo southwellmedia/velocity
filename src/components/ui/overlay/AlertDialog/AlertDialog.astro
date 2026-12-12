@@ -51,7 +51,7 @@ const {
   <form method={action ? method : 'dialog'} action={action} data-alert-dialog-form>
     <slot />
     <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-      <Button type="button" variant="outline" data-dialog-close autofocus>{cancelLabel}</Button>
+      <Button type="button" variant="outline" data-dialog-close={id} autofocus>{cancelLabel}</Button>
       <Button type="submit" variant={confirmVariant} value="confirm">{confirmLabel}</Button>
     </div>
   </form>

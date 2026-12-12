@@ -92,9 +92,11 @@ const layout =
   // "At least one": the first box holds a custom validity message until any
   // box in the group is ticked, so the browser blocks the form and says why.
   function check(group: HTMLFieldSetElement) {
+    // Disabled boxes are never submitted or validated, so only enabled ones count.
     const boxes = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
-    const ticked = boxes.some((box) => box.checked);
-    boxes.forEach((box, index) => box.setCustomValidity(!ticked && index === 0 ? (group.dataset.requiredMessage ?? '') : ''));
+    const enabled = boxes.filter((box) => !box.disabled);
+    const ticked = enabled.some((box) => box.checked);
+    boxes.forEach((box) => box.setCustomValidity(!ticked && box === enabled[0] ? (group.dataset.requiredMessage ?? '') : ''));
   }
 
   function initCheckboxGroups() {

@@ -3399,7 +3399,7 @@ Trail of links to the current page (aria-current="page"), chevron or slash separ
 |------|------|---------|----------|-------|
 | `items` | `BreadcrumbItem[]` |  | yes |  |
 | `separator` | `'chevron' \| 'slash'` | `'chevron'` |  |  |
-| `maxItems` | `number` |  |  | Show at most this many items; the ones after the first fold into "…" |
+| `maxItems` | `number` |  |  | Show the first item and the last maxItems - 1, with "…" between (2 or more; the "…" is not counted) |
 | `size` | `NonNullable<BreadcrumbVariants['size']>` | `'md'` |  |  |
 | `class` | `string` |  |  |  |
 

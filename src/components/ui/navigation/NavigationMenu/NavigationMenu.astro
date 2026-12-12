@@ -169,9 +169,15 @@ const isGroup = (item: Item): item is Group => 'items' in item;
             if (!panel.matches(':popover-open')) panel.showPopover();
           };
           trigger.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && later(show, 80));
-          trigger.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && later(() => panel.hidePopover(), 200));
+          // Leaving with the mouse closes the panel, unless keyboard focus is inside it.
+          const leave = (e: PointerEvent) =>
+            e.pointerType === 'mouse' &&
+            later(() => {
+              if (!panel.contains(document.activeElement)) panel.hidePopover();
+            }, 200);
+          trigger.addEventListener('pointerleave', leave);
           panel.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && window.clearTimeout(timer));
-          panel.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && later(() => panel.hidePopover(), 200));
+          panel.addEventListener('pointerleave', leave);
           // With a mouse the panel is already open from hovering, so a click
           // keeps it open instead of toggling it shut.
           let mouse = false;

@@ -67,6 +67,10 @@ describe('Velocity UI registry', () => {
         expect(file.path.startsWith('src/'), file.path).toBe(true);
         for (const specifier of importsOf(file.content)) {
           expect(specifier, `${file.path} imports ${specifier}`).not.toBe('@/i18n');
+          // Velocity's utilities live in src/lib/velocity-ui/, never over a project's own.
+          expect(specifier, `${file.path} imports ${specifier}`).not.toMatch(
+            /^@\/lib\/(cn|utils|anchor|field-errors)$/
+          );
           expect(specifier, `${file.path} imports ${specifier}`).not.toMatch(
             /^@\/(config|assets)\/|^astro:(env|actions)/
           );
@@ -78,6 +82,17 @@ describe('Velocity UI registry', () => {
       }
     }
   );
+
+  it("never writes over a shadcn project's own utils", () => {
+    const paths = items.flatMap((i) => i.files.map((f) => f.path));
+    expect(paths).not.toContain('src/lib/utils.ts');
+    expect(paths).toContain('src/lib/velocity-ui/utils.ts');
+  });
+
+  it('installs what an example uses, so it runs as written', () => {
+    const deps = items.find((i) => i.name === 'button-group')!.registryDependencies ?? [];
+    expect(deps).toContain(`${origin}/r/button.json`);
+  });
 
   it('lists every file once in the index, without contents', () => {
     const index = registryIndex(root, origin) as {

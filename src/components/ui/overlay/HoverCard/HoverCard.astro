@@ -63,6 +63,8 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
     const closeDelay = Number(root.dataset.closeDelay) || 0;
     let timer = 0;
     let stop = () => {};
+    // Set while Escape hands focus back to the trigger, so that focus doesn't reopen it.
+    let dismissed = false;
 
     const open = () => {
       if (panel.matches(':popover-open')) return;
@@ -87,17 +89,27 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
         if ((event as PointerEvent).pointerType === 'touch') return;
         later(open, el === panel ? 0 : openDelay);
       });
-      el.addEventListener('pointerleave', () => later(close, closeDelay));
+      // A panel holding keyboard focus stays open when the pointer wanders off.
+      el.addEventListener('pointerleave', () => {
+        if (!panel.contains(document.activeElement)) later(close, closeDelay);
+      });
     }
-    trigger.addEventListener('focus', () => later(open, openDelay));
+    trigger.addEventListener('focus', () => {
+      if (dismissed) dismissed = false;
+      else later(open, openDelay);
+    });
     root.addEventListener('focusout', (event) => {
       const next = (event as FocusEvent).relatedTarget as Node | null;
       if (!next || !root.contains(next)) later(close, 0);
     });
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && panel.matches(':popover-open')) {
+        window.clearTimeout(timer);
         close();
-        trigger.focus();
+        if (document.activeElement !== trigger) {
+          dismissed = true;
+          trigger.focus();
+        }
       }
     });
   }

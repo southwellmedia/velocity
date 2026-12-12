@@ -84,7 +84,9 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
             </span>
           )}
         </div>
-        <Icon name="chevron-down" class="text-foreground-muted transition-transform duration-200" data-vtab-chevron />
+        <span class="text-foreground-muted inline-flex transition-transform duration-200" data-vtab-chevron>
+          <Icon name="chevron-down" />
+        </span>
       </button>
 
       <!-- Backdrop for dropdown - click to close -->
@@ -405,7 +407,7 @@ const defaultTab = tabs.find(t => t.id === defaultValue);
       const dropdownBackdrop = container.querySelector<HTMLElement>('[data-vtab-dropdown-backdrop]');
       const sheetPanel = container.querySelector<HTMLElement>('[data-vtab-panel-sheet]');
       const sheetBackdrop = container.querySelector<HTMLElement>('[data-vtab-sheet-backdrop]');
-      const chevron = container.querySelector<SVGElement>('[data-vtab-chevron]');
+      const chevron = container.querySelector<HTMLElement>('[data-vtab-chevron]');
       const dropdownOptions = container.querySelectorAll<HTMLButtonElement>('[data-vtab-option]');
       const sheetOptions = container.querySelectorAll<HTMLButtonElement>('[data-vtab-sheet-option]');
 

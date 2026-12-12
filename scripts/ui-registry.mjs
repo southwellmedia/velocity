@@ -34,16 +34,16 @@ const PROJECT_ONLY = [
   /^@\/lib\/(forms|form-delivery|schema|consent\.types|hooks)$/,
 ];
 
-/** Velocity utilities the init item ships, by import path. */
-const INIT_LIB = {
-  '@/lib/cn': 'src/lib/cn.ts',
-  '@/lib/utils': 'src/lib/utils.ts',
-  '@/lib/anchor': 'src/lib/anchor.ts',
-  '@/lib/field-errors': 'src/lib/field-errors.ts',
+/**
+ * Velocity's utilities, which init ships under src/lib/velocity-ui/ so they
+ * never replace a project's own (shadcn projects have a src/lib/utils.ts with
+ * cn in it). Imports of them are rewritten to match, and so is @/i18n.
+ */
+const INIT_LIB = ['cn', 'utils', 'anchor', 'field-errors'];
+const REWRITES = {
+  '@/i18n': '@/lib/velocity-ui/i18n',
+  ...Object.fromEntries(INIT_LIB.map((name) => [`@/lib/${name}`, `@/lib/velocity-ui/${name}`])),
 };
-
-const I18N_IMPORT = '@/i18n';
-const I18N_STANDALONE = '@/lib/velocity-ui/i18n';
 
 /** npm packages init installs, which components don't list again. */
 const SHARED = ['clsx', 'tailwind-merge', 'class-variance-authority'];
@@ -75,9 +75,9 @@ export function registryOrigin(site) {
 
 /** Rewrites what a standalone project has under another path. */
 export function forStandalone(content) {
-  return content
-    .replaceAll(`'${I18N_IMPORT}'`, `'${I18N_STANDALONE}'`)
-    .replaceAll(`"${I18N_IMPORT}"`, `"${I18N_STANDALONE}"`);
+  return content.replace(/(['"])(@\/[\w/-]+)\1/g, (match, quote, specifier) =>
+    REWRITES[specifier] ? `${quote}${REWRITES[specifier]}${quote}` : match
+  );
 }
 
 /** An example as a standalone project can run it: SEO breadcrumbs become the plain ones. */
@@ -233,7 +233,9 @@ function file(path, content, target = path) {
 export function initItem(root) {
   const read = (p) => readFileSync(join(root, p), 'utf8');
   const files = [
-    ...Object.values(INIT_LIB).map((p) => file(p, read(p))),
+    ...INIT_LIB.map((name) =>
+      file(`src/lib/velocity-ui/${name}.ts`, forStandalone(read(`src/lib/${name}.ts`)))
+    ),
     file('src/lib/velocity-ui/strings.ts', read('src/i18n/ui.ts')),
     file('src/lib/velocity-ui/i18n.ts', I18N_RUNTIME),
     file('src/styles/velocity-ui.css', stylesheet(root)),
@@ -266,9 +268,36 @@ export function initItem(root) {
   };
 }
 
+/**
+ * Components an example imports that the component itself doesn't use (a
+ * ButtonGroup example holds Buttons), so the example runs once installed.
+ */
+function exampleNeeds(example, key, registry, available) {
+  const byFile = new Map();
+  for (const [other, c] of Object.entries(registry.components))
+    for (const f of c.files) byFile.set(f, other);
+  const needs = new Set();
+  for (const specifier of importsOf(example)) {
+    if (!specifier.startsWith('@/components/')) continue;
+    const path = `src/${specifier.slice(2)}`;
+    const other = byFile.get(path) ?? byFile.get(`${path}/index.ts`);
+    if (other && other !== key && available.has(other)) needs.add(other);
+  }
+  return needs;
+}
+
 /** One component as a registry item. */
-export function componentItem(root, key, origin, registry = readRegistry(root)) {
+export function componentItem(
+  root,
+  key,
+  origin,
+  registry = readRegistry(root),
+  available = new Set(standaloneComponents(root, registry).keys)
+) {
   const component = registry.components[key];
+  const docs = component.example ? exampleForStandalone(component.example) : undefined;
+  const uses = new Set(component.dependencies?.components ?? []);
+  if (docs) for (const other of exampleNeeds(docs, key, registry, available)) uses.add(other);
   const npm = new Set();
   const files = component.files.map((path) => {
     const content = forStandalone(readFileSync(join(root, path), 'utf8'));
@@ -292,12 +321,9 @@ export function componentItem(root, key, origin, registry = readRegistry(root)) 
     description: component.description,
     categories: [component.subcategory ?? component.category],
     dependencies: [...npm].sort(),
-    registryDependencies: [
-      `${base}init.json`,
-      ...(component.dependencies?.components ?? []).map((d) => `${base}${d}.json`),
-    ],
+    registryDependencies: [`${base}init.json`, ...[...uses].map((d) => `${base}${d}.json`)],
     files,
-    ...(component.example ? { docs: exampleForStandalone(component.example) } : {}),
+    ...(docs ? { docs } : {}),
   };
 }
 
@@ -305,17 +331,19 @@ export function componentItem(root, key, origin, registry = readRegistry(root)) 
 export function registryIndex(root, origin) {
   const registry = readRegistry(root);
   const { keys } = standaloneComponents(root, registry);
-  const items = [initItem(root), ...keys.map((k) => componentItem(root, k, origin, registry))].map(
-    (item) => {
-      const listed = {
-        ...item,
-        files: item.files.map(({ path, type, target }) => ({ path, type, target })),
-      };
-      delete listed.$schema;
-      delete listed.docs;
-      return listed;
-    }
-  );
+  const available = new Set(keys);
+  const items = [
+    initItem(root),
+    ...keys.map((k) => componentItem(root, k, origin, registry, available)),
+  ].map((item) => {
+    const listed = {
+      ...item,
+      files: item.files.map(({ path, type, target }) => ({ path, type, target })),
+    };
+    delete listed.$schema;
+    delete listed.docs;
+    return listed;
+  });
   return { $schema: REGISTRY_SCHEMA, name: REGISTRY_NAME, homepage: REGISTRY_HOMEPAGE, items };
 }
 
@@ -326,5 +354,6 @@ export function registryIndex(root, origin) {
 export function registryItems(root, origin) {
   const registry = readRegistry(root);
   const { keys } = standaloneComponents(root, registry);
-  return [initItem(root), ...keys.map((k) => componentItem(root, k, origin, registry))];
+  const available = new Set(keys);
+  return [initItem(root), ...keys.map((k) => componentItem(root, k, origin, registry, available))];
 }
