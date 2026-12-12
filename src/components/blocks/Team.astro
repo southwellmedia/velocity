@@ -34,9 +34,11 @@ interface Person {
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
 }
 
-interface Props {
-  /** The people; any objects when a function draws each card */
-  people: Person[] | object[];
+/** Plain portraits from `people`, or your own card for each item from a function child */
+type Props<T = Person> = Base &
+  ({ people: Person[]; children?: never } | { people: T[]; children: (person: T, index: number) => unknown });
+
+interface Base {
   /** Portraits per row from lg up */
   columns?: 3 | 4;
   eyebrow?: string;

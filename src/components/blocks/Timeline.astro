@@ -23,9 +23,11 @@ interface Event {
   body?: string;
 }
 
-interface Props {
-  /** The events; any objects when a function draws each entry */
-  items: Event[] | object[];
+/** Plain events from `items`, or your own markup for each item from a function child */
+type Props<T = Event> = Base &
+  ({ items: Event[]; children?: never } | { items: T[]; children: (event: T, index: number) => unknown });
+
+interface Base {
   eyebrow?: string;
   title?: string;
   lead?: string;

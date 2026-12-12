@@ -27,9 +27,11 @@ interface Feature {
   href?: string;
 }
 
-interface Props {
-  /** The features; any objects when a function draws each tile */
-  items: Feature[] | object[];
+/** Plain features from `items`, or your own markup for each item from a function child */
+type Props<T = Feature> = Base &
+  ({ items: Feature[]; children?: never } | { items: T[]; children: (feature: T, index: number) => unknown });
+
+interface Base {
   columns?: 2 | 3 | 4;
   variant?: 'plain' | 'card';
   eyebrow?: string;

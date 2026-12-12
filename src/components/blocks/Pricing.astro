@@ -34,9 +34,11 @@ interface Plan {
   badge?: string;
 }
 
-interface Props {
-  /** The plans; any objects when a function draws each card */
-  plans: Plan[] | object[];
+/** Plain plans from `plans`, or your own markup for each item from a function child */
+type Props<T = Plan> = Base &
+  ({ plans: Plan[]; children?: never } | { plans: T[]; children: (plan: T, index: number) => unknown });
+
+interface Base {
   /** A line under the plans, e.g. taxes or a trial */
   note?: string;
   eyebrow?: string;
