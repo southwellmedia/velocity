@@ -122,7 +122,9 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
     });
     document.addEventListener('pointerdown', (event) => {
       if (event.pointerType !== 'touch' || !panel.matches(':popover-open')) return;
-      if (!root.contains(event.target as Node)) close();
+      if (root.contains(event.target as Node)) return;
+      window.clearTimeout(timer);
+      close();
     });
     trigger.addEventListener('focus', () => {
       if (dismissed) dismissed = false;
