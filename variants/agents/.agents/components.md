@@ -1496,7 +1496,7 @@ Collapsible sections built on native `<details>`/`<summary>` (works without JS),
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `items` | `AccordionItem[]` |  | yes |  |
-| `variant` | `'default' \| 'card'` | `'default'` |  |  |
+| `variant` | `'default' \| 'card' \| 'plain'` | `'default'` |  |  |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |  |
 | `exclusive` | `boolean` | `false` |  | Only allow one item open at a time |
 | `class` | `string` |  |  |  |
@@ -2077,6 +2077,7 @@ The empty, hidden line a form's script fills with one field's error (found by da
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `for` | `string` |  | yes | The field's name |
+| `id` | `string` | ``${field}-error`` |  | Its id, for the field's aria-describedby (default `<for>-error`) |
 | `class` | `string` |  |  |  |
 
 ### Example
@@ -3121,6 +3122,8 @@ interface Base {
   id?: string;
   class?: string;
 }
+type Props<T = Feature> = Base &
+  ({ items: readonly Feature[]; children?: never } | { items: readonly T[]; children: (feature: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3258,6 +3261,8 @@ interface Base {
   id?: string;
   class?: string;
 }
+type Props<T = Plan> = Base &
+  ({ plans: readonly Plan[]; children?: never } | { plans: readonly T[]; children: (plan: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3331,6 +3336,8 @@ interface Base {
   id?: string;
   class?: string;
 }
+type Props<T = Logo> = Base &
+  ({ logos: readonly Logo[]; children?: never } | { logos: readonly T[]; children: (logo: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3523,6 +3530,8 @@ interface Base {
   id?: string;
   class?: string;
 }
+type Props<T = Event> = Base &
+  ({ items: readonly Event[]; children?: never } | { items: readonly T[]; children: (event: T, index: number) => unknown });
 ```
 
 ### Example
@@ -3604,6 +3613,8 @@ interface Base {
   id?: string;
   class?: string;
 }
+type Props<T = Person> = Base &
+  ({ people: readonly Person[]; children?: never } | { people: readonly T[]; children: (person: T, index: number) => unknown });
 ```
 
 ### Example

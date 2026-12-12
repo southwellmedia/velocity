@@ -103,6 +103,7 @@ const headed = Boolean(title || Astro.slots.has('title'));
         </button>
       </div>
     )}
+    {!headed && description && <p id={`${id}-description`} class="sr-only">{description}</p>}
     <slot name="before" />
     <div class={cn('min-h-0 flex-1 overflow-y-auto px-6 py-5', bodyClass)}>
       <slot />
@@ -200,7 +201,8 @@ const headed = Boolean(title || Astro.slots.has('title'));
           pressedOutside = outside(e, sheet);
         });
         sheet.addEventListener('pointerup', (e) => {
-          if (pressedOutside && outside(e, sheet)) sheet.close();
+          // Only a sheet that may be closed from outside (closedby="any", the default) closes
+          if (pressedOutside && outside(e, sheet) && sheet.getAttribute('closedby') === 'any') sheet.close();
         });
       });
     }

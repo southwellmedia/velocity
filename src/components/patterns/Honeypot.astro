@@ -1,10 +1,11 @@
 ---
 /**
  * A field bots fill in and people never see. Put it inside a form, and drop any
- * submission that has it filled (Velocity's actions check `honeypot`).
+ * submission that has it filled. Velocity's contact action checks `honeypot`
+ * and its newsletter action checks `website`, so name it for the form's handler:
  *
- *   <Honeypot />                  → name="honeypot"
- *   <Honeypot name="website" />   → for a handler that checks another name
+ *   <Honeypot />                  → name="honeypot", for a contact form
+ *   <Honeypot name="website" />   → for a newsletter form, or any handler that checks `website`
  */
 interface Props {
   /** The field's name, as the form's handler checks it */

@@ -6,8 +6,8 @@
  * Items that share a `name` open one at a time.
  */
 import { cn } from '@/lib/cn';
-import { accordionItemVariants, accordionTriggerVariants } from './accordion.variants';
-import Icon from '../../primitives/Icon/Icon.astro';
+import { accordionItemVariants, accordionTriggerVariants } from '@/components/ui/overlay/Accordion/accordion.variants';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 
 interface Props {
   /** Plain title; use the title slot for richer markup */
@@ -54,7 +54,8 @@ const {
         name="chevron-down"
         size="sm"
         class={cn(
-          'text-foreground-muted shrink-0 transition-transform duration-200 group-open/accordion:rotate-180',
+          // Only this item's own chevron turns, not one of an item inside it
+          'text-foreground-muted shrink-0 transition-transform duration-200 [details[open]>summary>&]:rotate-180',
           iconClass,
         )}
       />

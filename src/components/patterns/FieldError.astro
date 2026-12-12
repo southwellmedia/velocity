@@ -2,23 +2,31 @@
 /**
  * The place a script writes one field's error, under a field that has no error
  * line of its own. It starts empty and hidden; the script finds it by
- * `data-error-for`, sets its text and shows it.
+ * `data-error-for`, sets its text and shows it, and marks the field invalid and
+ * described by it (and takes both away when the error clears).
  *
  *   <Input label="Email" name="email" type="email" required />
- *   <FieldError for="email" />
+ *   <FieldError for="email" id="email-error" />
  *
  *   const slot = form.querySelector(`[data-error-for="email"]`);
+ *   const input = form.elements.namedItem('email');
  *   slot.textContent = message; slot.hidden = false;
+ *   input.setAttribute('aria-invalid', 'true');
+ *   input.setAttribute('aria-describedby', slot.id);
+ *   // when it clears: slot.hidden = true; input.removeAttribute('aria-invalid');
+ *   //                 input.removeAttribute('aria-describedby');
  */
 import { cn } from '@/lib/cn';
 
 interface Props {
   /** The field's name */
   for: string;
+  /** Its id, for the field's aria-describedby (default `<for>-error`) */
+  id?: string;
   class?: string;
 }
 
-const { for: field, class: className } = Astro.props;
+const { for: field, id = `${field}-error`, class: className } = Astro.props;
 ---
 
-<p class={cn('text-destructive mt-1.5 text-sm font-medium', className)} data-error-for={field} role="alert" hidden></p>
+<p id={id} class={cn('text-destructive mt-1.5 text-sm font-medium', className)} data-error-for={field} role="alert" hidden></p>

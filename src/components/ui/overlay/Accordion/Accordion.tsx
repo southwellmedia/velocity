@@ -11,7 +11,7 @@ interface AccordionItem {
 
 interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
   items: AccordionItem[];
-  variant?: 'default' | 'card';
+  variant?: 'default' | 'card' | 'plain';
   size?: 'sm' | 'md' | 'lg';
   /** Only allow one item open at a time */
   exclusive?: boolean;

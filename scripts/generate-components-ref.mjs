@@ -135,7 +135,10 @@ export function extractProps(root, file, name) {
   const rows = parts ? parts.filter(local).flatMap((part) => membersOf(sf, local(part))) : membersOf(sf, decl);
   const members = rows.map((m) => ({ ...m, default: defaults.get(m.name) }));
   const extended = parts ? parts.filter((part) => !local(part)).map((part) => oneLine(part.getText(sf))) : heritageOf(sf, decl);
-  return { members, extends: extended, types: referencedTypes(sf, decl) };
+  // A `Base & (…)` Props keeps its whole contract (the list it needs, the function child) in `types`
+  const types = referencedTypes(sf, decl);
+  if (parts) types.push(decl.getText(sf).replace(/^export\s+/, ''));
+  return { members, extends: extended, types };
 }
 
 /** Local interfaces and type aliases the props refer to, directly or through each other. */
