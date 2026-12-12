@@ -196,6 +196,10 @@ const headed = Boolean(title || Astro.slots.has('title'));
       document.querySelectorAll<HTMLDialogElement>('dialog[data-sheet]').forEach((sheet) => {
         if (sheet.dataset.sheetInit) return;
         sheet.dataset.sheetInit = 'true';
+        // closedby="none": only your code closes it, so Escape's close request is cancelled
+        sheet.addEventListener('cancel', (e) => {
+          if (sheet.getAttribute('closedby') === 'none') e.preventDefault();
+        });
         let pressedOutside = false;
         sheet.addEventListener('pointerdown', (e) => {
           pressedOutside = outside(e, sheet);
