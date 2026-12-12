@@ -83,6 +83,17 @@ Ask your agent to add a page or component, and it can follow the same steps Velo
 
 The `AGENTS.md` in this repo is for contributors to Velocity itself.
 
+## Velocity UI: components for any Astro site
+
+The components also install on their own, into any Astro + Tailwind CSS v4 project, with the shadcn CLI. The demo site serves them as a registry at `/r/`:
+
+```bash
+npx shadcn@latest add https://demo.deployvelocity.com/r/init.json      # tokens, themes, styles, utilities
+npx shadcn@latest add https://demo.deployvelocity.com/r/combobox.json  # any component, with what it uses
+```
+
+Then import `src/styles/velocity-ui.css` once, in your layout, in place of your own Tailwind entry. Your project needs a `components.json` (`npx shadcn@latest init` makes one), the `@/*` alias for `src/*` in `tsconfig.json`, and `@astrojs/react` for the components that come with a React version. Components that read a Velocity project's own config (header, footer, forms wired to Actions) aren't in the registry. The full list is at [/r/registry.json](https://demo.deployvelocity.com/r/registry.json); it's built from `component-registry.json` by `scripts/ui-registry.mjs`.
+
 ## Commands
 
 | Command | Description |

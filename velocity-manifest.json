@@ -673,7 +673,10 @@
       ".github/workflows/release.yml",
       ".github/pull_request_template.md",
       "scripts/release.mjs",
-      "tests/unit/release.test.ts"
+      "tests/unit/release.test.ts",
+      "scripts/ui-registry.mjs",
+      "src/pages/r",
+      "tests/unit/ui-registry.test.ts"
     ],
     "cleanupScripts": [
       "test:scaffold",
