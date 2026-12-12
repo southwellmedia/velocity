@@ -38,6 +38,16 @@ export function Tooltip({
     setVisible(false);
   }
 
+  // A touch screen has no hover: a tap shows the tip for a moment, then it goes.
+  function showForTouch() {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setVisible(true);
+    timeoutRef.current = setTimeout(() => {
+      setVisible(false);
+      timeoutRef.current = null;
+    }, 1800);
+  }
+
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
@@ -50,8 +60,15 @@ export function Tooltip({
     <span
       className={cn('tooltip-wrapper', className)}
       data-tooltip-position={position}
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') show();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'touch') hide();
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType === 'touch') showForTouch();
+      }}
       onFocus={show}
       onBlur={hide}
     >
