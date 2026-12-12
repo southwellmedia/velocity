@@ -41,7 +41,7 @@ This file lists every component Velocity ships. Read it before reading component
 | [Popover](#popover) | `@/components/ui/overlay/Popover/Popover.astro` | A small panel anchored to its button (details, a few actions), on the native popover attribute: Escape and outside clicks close it with no script; CSS anchor positioning keeps it beside the button. |
 | [Tabs](#tabs) | `@/components/ui/overlay/Tabs/Tabs.astro` | Horizontal tabs with keyboard navigation; panels are children marked data-tab-content="`<tab id>`". |
 | [VerticalTabs](#verticaltabs) | `@/components/ui/overlay/VerticalTabs/VerticalTabs.astro` | Side-list tabs with optional descriptions and icons that turn into a dropdown or bottom sheet on mobile; panels use data-tab-content. |
-| [Accordion](#accordion) | `@/components/ui/overlay/Accordion/Accordion.astro` | Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode. |
+| [Accordion](#accordion) | `@/components/ui/overlay/Accordion/Accordion.astro` | Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode. AccordionItem is one section with any markup in its title slot and body (job listings, a mobile nav disclosure); items sharing a name open one at a time. |
 | [Separator](#separator) | `@/components/ui/layout/Separator/Separator.astro` | Horizontal or vertical divider line, optionally with a centered label. |
 | [Icon](#icon) | `@/components/ui/primitives/Icon/Icon.astro` | Inline SVG icon: any Lucide icon by its kebab-case name (lucide.dev/icons), drawn at build time, plus a few brand marks, sized by preset. |
 | [CodeBlock](#codeblock) | `@/components/ui/content/CodeBlock/CodeBlock.astro` | Static code display with a window header, optional filename, line numbers and a copy button. |
@@ -1177,13 +1177,23 @@ Modal on the native `<dialog>` (showModal): focus containment, Escape, backdrop 
 |------|------|---------|----------|-------|
 | `id` | `string` |  | yes |  |
 | `title` | `string` |  |  |  |
+| `eyebrow` | `string` |  |  | A short line above the title |
 | `description` | `string` |  |  |  |
 | `label` | `string` |  |  | Accessible name when there is no visible title |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` |  |  |
 | `closedby` | `'any' \| 'closerequest' \| 'none'` | `'any'` |  | 'any': Escape and backdrop click close it (default). 'closerequest': Escape only. 'none': only your code closes it. |
 | `alert` | `boolean` | `false` |  | An urgent question that needs an answer (role="alertdialog"); see AlertDialog |
 | `hideClose` | `boolean` | `false` |  | Hide the close button in the corner |
+| `scroll` | `'dialog' \| 'body'` | `'dialog'` |  | What scrolls when the content is taller than the window: the whole dialog, or only the body under a header that stays |
+| `closeLabel` | `string` |  |  | The close button's accessible name; "Close" by default |
+| `headerClass` | `string` |  |  |  |
+| `eyebrowClass` | `string` |  |  |  |
+| `titleClass` | `string` |  |  |  |
+| `bodyClass` | `string` |  |  |  |
+| `closeClass` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `Omit<HTMLAttributes<'dialog'>, 'title'>`.
 
 **Slots:** `default`, `footer`
 
@@ -1225,13 +1235,21 @@ A panel that slides in and out from the left, right or bottom (filters, cart, me
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `id` | `string` |  | yes |  |
-| `title` | `string` |  | yes |  |
+| `title` | `string` |  |  | The heading; a `title` slot can stand in for its words |
+| `label` | `string` |  |  | Accessible name when there is no title (and so no header row) |
 | `description` | `string` |  |  |  |
-| `side` | `'left' \| 'right' \| 'bottom'` | `'right'` |  |  |
+| `side` | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |  |  |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |  |
+| `closeLabel` | `string` |  |  | The close button's accessible name; "Close" by default |
+| `headerClass` | `string` |  |  |  |
+| `titleClass` | `string` |  |  |  |
+| `bodyClass` | `string` |  |  |  |
+| `closeClass` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
-**Slots:** `default`, `footer`
+Also accepts: `Omit<HTMLAttributes<'dialog'>, 'title'>`.
+
+**Slots:** `title`, `before`, `default`, `after`, `footer`
 
 ### Example
 
@@ -1464,13 +1482,13 @@ import VerticalTabs from '@/components/ui/overlay/VerticalTabs/VerticalTabs.astr
 
 ## Accordion
 
-Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode.
+Collapsible sections built on native `<details>`/`<summary>` (works without JS), with an exclusive single-open mode. AccordionItem is one section with any markup in its title slot and body (job listings, a mobile nav disclosure); items sharing a name open one at a time.
 
 - **Import:** `import Accordion from '@/components/ui/overlay/Accordion/Accordion.astro';`
 - **React island:** `import { Accordion } from '@/components/ui/overlay/Accordion/Accordion';`
 - **Registry id:** `accordion` · **Category:** UI Components / Overlay
 - **Uses:** Icon
-- **Files:** `src/components/ui/overlay/Accordion/Accordion.astro`, `src/components/ui/overlay/Accordion/accordion.variants.ts`, `src/components/ui/overlay/Accordion/index.ts`, `src/components/ui/overlay/Accordion/Accordion.tsx`
+- **Files:** `src/components/ui/overlay/Accordion/Accordion.astro`, `src/components/ui/overlay/Accordion/AccordionItem.astro`, `src/components/ui/overlay/Accordion/accordion.variants.ts`, `src/components/ui/overlay/Accordion/index.ts`, `src/components/ui/overlay/Accordion/Accordion.tsx`
 
 ### Props
 
@@ -1500,7 +1518,7 @@ CVA definitions from `accordion.variants.ts`.
 
 | Variant | Options | Default |
 |---------|---------|---------|
-| `variant` | `default`, `card` | `default` |
+| `variant` | `default`, `card`, `plain` | `default` |
 
 `accordionTriggerVariants`:
 
@@ -3762,6 +3780,7 @@ Native range input with label, live value (prefix/suffix, also read to screen re
 | `suffix` | `string` | `''` |  | Written after the shown value, such as "%" or " km" |
 | `marks` | `string[]` |  |  | Labels under the track, spread evenly from min to max |
 | `size` | `NonNullable<SliderVariants['size']>` | `'md'` |  |  |
+| `inputClass` | `string` |  |  | Classes added to the range input itself (a taller hit area: `h-11`) |
 
 Also accepts: `Omit<HTMLAttributes<'input'>, 'type' \| 'value' \| 'min' \| 'max' \| 'step' \| 'size'>`.
 

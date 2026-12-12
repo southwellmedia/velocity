@@ -28,6 +28,8 @@ interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'value' | 'min' |
   /** Labels under the track, spread evenly from min to max */
   marks?: string[];
   size?: NonNullable<SliderVariants['size']>;
+  /** Classes added to the range input itself (a taller hit area: `h-11`) */
+  inputClass?: string;
 }
 
 const {
@@ -42,6 +44,7 @@ const {
   suffix = '',
   marks,
   size = 'md',
+  inputClass,
   class: className,
   id,
   'aria-describedby': describedBy,
@@ -85,7 +88,7 @@ const describedByIds = [hint && `${sliderId}-hint`, describedBy].filter(Boolean)
     aria-valuetext={valueText ?? (writesValueText ? shown : undefined)}
     aria-describedby={describedByIds}
     data-slider-valuetext={writesValueText ? '' : undefined}
-    class={sliderVariants({ size })}
+    class={cn(sliderVariants({ size }), inputClass)}
     style={`--slider-fill: ${fill}%`}
     {...attrs}
   />

@@ -730,11 +730,12 @@
     },
     "accordion": {
       "name": "Accordion",
-      "description": "Collapsible sections built on native <details>/<summary> (works without JS), with an exclusive single-open mode.",
+      "description": "Collapsible sections built on native <details>/<summary> (works without JS), with an exclusive single-open mode. AccordionItem is one section with any markup in its title slot and body (job listings, a mobile nav disclosure); items sharing a name open one at a time.",
       "category": "ui",
       "subcategory": "overlay",
       "files": [
         "src/components/ui/overlay/Accordion/Accordion.astro",
+        "src/components/ui/overlay/Accordion/AccordionItem.astro",
         "src/components/ui/overlay/Accordion/accordion.variants.ts",
         "src/components/ui/overlay/Accordion/index.ts",
         "src/components/ui/overlay/Accordion/Accordion.tsx"
