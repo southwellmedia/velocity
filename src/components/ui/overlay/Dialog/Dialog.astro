@@ -140,7 +140,7 @@ const sizes = {
           pressedOutside = outside(e, dialog);
         });
         dialog.addEventListener('pointerup', (e) => {
-          if (pressedOutside && outside(e, dialog)) dialog.close();
+          if (pressedOutside && outside(e, dialog)) dialog.close('');
         });
       });
     }
@@ -156,6 +156,15 @@ const sizes = {
       dialog.showModal();
     };
     document.documentElement.dataset.dialogsInit = 'true';
+    // Escape, a light dismiss and the close buttons close with no answer, so a
+    // dialog opened with its own showModal() never keeps an earlier "confirm".
+    document.addEventListener(
+      'cancel',
+      (event) => {
+        if (event.target instanceof HTMLDialogElement && event.target.matches('[data-dialog]')) event.target.returnValue = '';
+      },
+      true
+    );
 
     document.addEventListener('click', (event) => {
       const target = event.target as Element;
@@ -167,7 +176,7 @@ const sizes = {
       const closer = target.closest<HTMLElement>('[data-dialog-close]');
       if (closer) {
         const dialog = closer.dataset.dialogClose ? findDialog(closer.dataset.dialogClose) : closer.closest('dialog');
-        dialog?.close();
+        dialog?.close('');
       }
     });
 

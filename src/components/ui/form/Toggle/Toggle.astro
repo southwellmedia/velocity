@@ -82,15 +82,19 @@ const {
     });
     // A form reset puts each toggle back as the page drew it. The hidden input's
     // disabled state is not something a native reset restores.
+    // Checked after the event has run its course, so a canceled reset leaves it be.
     document.addEventListener('reset', (event) => {
       const form = event.target as HTMLFormElement;
-      for (const button of Array.from(form.elements)) {
+      requestAnimationFrame(() => {
+        if (event.defaultPrevented) return;
+        for (const button of Array.from(form.elements)) {
         if (!(button instanceof HTMLButtonElement) || !button.matches('[data-toggle]')) continue;
         const pressed = button.dataset.pressedInitial === 'true';
         button.setAttribute('aria-pressed', String(pressed));
         const input = button.querySelector<HTMLInputElement>('[data-toggle-input]');
         if (input) input.disabled = !pressed || button.disabled;
-      }
+        }
+      });
     });
   }
 

@@ -3181,13 +3181,13 @@ interface Logo {
 ```astro
 ---
 import LogoCloud from '@/components/blocks/LogoCloud.astro';
-import acme from '@/assets/logos/acme.svg';
+// Files in public/logos/ are addressed by path; an imported SVG or PNG works too.
 ---
 
 <LogoCloud
   label="Trusted by teams at"
   logos={[
-    { name: 'Acme', src: acme },
+    { name: 'Acme', src: '/logos/acme.svg' },
     { name: 'Globex', src: '/logos/globex.svg', href: 'https://example.com' },
   ]}
 />

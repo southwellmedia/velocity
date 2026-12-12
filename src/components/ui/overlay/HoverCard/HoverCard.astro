@@ -91,7 +91,11 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
       });
       // A panel holding keyboard focus stays open when the pointer wanders off.
       el.addEventListener('pointerleave', () => {
-        if (!panel.contains(document.activeElement)) later(close, closeDelay);
+        if (panel.contains(document.activeElement)) return;
+        // Focus may have moved into the panel while the timer ran.
+        later(() => {
+          if (!panel.contains(document.activeElement)) close();
+        }, closeDelay);
       });
     }
     trigger.addEventListener('focus', () => {
@@ -111,6 +115,13 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
           trigger.focus();
         }
       }
+    });
+    // A card opened by the pointer closes on Escape wherever focus is, and
+    // leaves focus where it was.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !panel.matches(':popover-open') || root.contains(document.activeElement)) return;
+      window.clearTimeout(timer);
+      close();
     });
   }
 

@@ -237,12 +237,14 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
 
     function choose(option: HTMLElement) {
       if (option.getAttribute('aria-disabled') === 'true') return;
+      const value = option.dataset.value ?? '';
+      const changed = value !== committed;
       for (const o of options) o.setAttribute('aria-selected', String(o === option));
-      hidden!.value = option.dataset.value ?? '';
-      committed = hidden!.value;
+      hidden!.value = value;
+      committed = value;
       input!.value = option.dataset.label ?? '';
       input!.setCustomValidity('');
-      hidden!.dispatchEvent(new Event('change', { bubbles: true }));
+      if (changed) hidden!.dispatchEvent(new Event('change', { bubbles: true }));
       close();
       filter('');
     }
@@ -349,8 +351,10 @@ const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : unde
       if (isOpen() && !root.contains(event.target as Node)) close();
     });
 
-    input.form?.addEventListener('reset', () =>
+    // A canceled reset leaves the control as it is, as a native one does.
+    input.form?.addEventListener('reset', (event) =>
       requestAnimationFrame(() => {
+        if (event.defaultPrevented) return;
         committed = initial;
         select(initial);
         input.value = labelOf(initial);
