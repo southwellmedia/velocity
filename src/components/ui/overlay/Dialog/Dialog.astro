@@ -25,10 +25,14 @@ interface Props {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   /** 'any': Escape and backdrop click close it (default). 'closerequest': Escape only. 'none': only your code closes it. */
   closedby?: 'any' | 'closerequest' | 'none';
+  /** An urgent question that needs an answer (role="alertdialog"); see AlertDialog */
+  alert?: boolean;
+  /** Hide the close button in the corner */
+  hideClose?: boolean;
   class?: string;
 }
 
-const { id, title, description, label, size = 'md', closedby = 'any', class: className } = Astro.props;
+const { id, title, description, label, size = 'md', closedby = 'any', alert = false, hideClose = false, class: className } = Astro.props;
 const t = useTranslations(getLocale(Astro));
 
 const sizes = {
@@ -47,13 +51,14 @@ const sizes = {
     className
   )}
   closedby={closedby}
+  role={alert ? 'alertdialog' : undefined}
   aria-labelledby={title ? `${id}-title` : undefined}
   aria-label={!title ? label : undefined}
   aria-describedby={description ? `${id}-description` : undefined}
   data-dialog
 >
   <!-- Close Button -->
-  <button
+  {!hideClose && <button
     type="button"
     class={cn(
       'absolute top-4 right-4',
@@ -65,7 +70,7 @@ const sizes = {
     aria-label={t('a11y.close')}
   >
     <Icon name="x" class="h-5 w-5" />
-  </button>
+  </button>}
 
   <!-- Header -->
   {(title || description) && (

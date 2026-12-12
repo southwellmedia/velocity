@@ -89,6 +89,8 @@ const en = {
     subscribeText: 'Get the latest articles and updates delivered to your inbox.',
   },
   form: {
+    noResults: 'No results',
+    showOptions: 'Show options',
     name: 'Name',
     email: 'Email',
     emailAddress: 'Email address',
@@ -239,6 +241,8 @@ const es: DeepPartial<UIStrings> = {
     subscribeText: 'Recibe los últimos artículos y novedades en tu bandeja de entrada.',
   },
   form: {
+    noResults: 'Sin resultados',
+    showOptions: 'Mostrar opciones',
     name: 'Nombre',
     email: 'Correo electrónico',
     emailAddress: 'Correo electrónico',
@@ -385,6 +389,8 @@ const fr: DeepPartial<UIStrings> = {
     subscribeText: 'Recevez les derniers articles et actualités dans votre boîte de réception.',
   },
   form: {
+    noResults: 'Aucun résultat',
+    showOptions: 'Afficher les options',
     name: 'Nom',
     email: 'E-mail',
     emailAddress: 'Adresse e-mail',

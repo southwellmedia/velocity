@@ -1,0 +1,72 @@
+---
+/**
+ * Where this page sits in the site: a trail of links that ends at the current
+ * page (marked aria-current="page"). Long trails fold their middle into an
+ * ellipsis with maxItems. For the matching search-engine markup, use
+ * seo/Breadcrumbs, which renders this and adds the JSON-LD.
+ *
+ *   <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: 'Hello' }]} />
+ */
+import { getLocale, useTranslations } from '@/i18n';
+import Icon from '../../primitives/Icon/Icon.astro';
+import { breadcrumbLinkVariants, type BreadcrumbVariants } from './breadcrumb.variants';
+
+export interface BreadcrumbItem {
+  label: string;
+  /** Leave out on the last item: it is the current page */
+  href?: string;
+  /** A Lucide icon name shown before the label */
+  icon?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  separator?: 'chevron' | 'slash';
+  /** Show at most this many items; the ones after the first fold into "…" */
+  maxItems?: number;
+  size?: NonNullable<BreadcrumbVariants['size']>;
+  class?: string;
+}
+
+const { items, separator = 'chevron', maxItems, size = 'md', class: className } = Astro.props;
+const t = useTranslations(getLocale(Astro));
+
+type Shown = BreadcrumbItem | 'ellipsis';
+const shown: Shown[] =
+  maxItems && maxItems >= 2 && items.length > maxItems
+    ? [items[0], 'ellipsis', ...items.slice(items.length - (maxItems - 1))]
+    : items;
+const last = shown.length - 1;
+---
+
+<nav aria-label={t('a11y.breadcrumb')} class={className}>
+  <ol class="flex flex-wrap items-center gap-1.5 break-words">
+    {
+      shown.map((item, index) => (
+        <li class="inline-flex items-center gap-1.5">
+          {index > 0 &&
+            (separator === 'slash' ? (
+              <span class="text-foreground-subtle select-none" aria-hidden="true">/</span>
+            ) : (
+              <Icon name="chevron-right" size="xs" class="text-foreground-subtle" />
+            ))}
+          {item === 'ellipsis' ? (
+            <span class="text-foreground-muted px-0.5" aria-hidden="true">
+              …
+            </span>
+          ) : item.href && index !== last ? (
+            <a href={item.href} class={breadcrumbLinkVariants({ size, current: false })}>
+              {item.icon && <Icon name={item.icon} size="xs" />}
+              {item.label}
+            </a>
+          ) : (
+            <span class={breadcrumbLinkVariants({ size, current: true })} aria-current={index === last ? 'page' : undefined}>
+              {item.icon && <Icon name={item.icon} size="xs" />}
+              {item.label}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

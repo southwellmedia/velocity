@@ -728,6 +728,64 @@
 }
 
 /* -------------------------------------------------------------------------
+   ScrollArea edge fades: a mask whose edges grow with the box's own scroll
+   position (a scroll-driven animation, so no script). Where that isn't
+   supported, or the box doesn't overflow, the mask is fully opaque.
+   ------------------------------------------------------------------------- */
+@property --velocity-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --velocity-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes velocity-scroll-fade {
+  from {
+    --velocity-fade-start: 0px;
+    --velocity-fade-end: 1.5rem;
+  }
+  10% {
+    --velocity-fade-start: 1.5rem;
+  }
+  90% {
+    --velocity-fade-end: 1.5rem;
+  }
+  to {
+    --velocity-fade-start: 1.5rem;
+    --velocity-fade-end: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .velocity-scroll-fade-y {
+      animation: velocity-scroll-fade linear both;
+      animation-timeline: scroll(self block);
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--velocity-fade-start),
+        #000 calc(100% - var(--velocity-fade-end)),
+        transparent 100%
+      );
+    }
+    .velocity-scroll-fade-x {
+      animation: velocity-scroll-fade linear both;
+      animation-timeline: scroll(self inline);
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--velocity-fade-start),
+        #000 calc(100% - var(--velocity-fade-end)),
+        transparent 100%
+      );
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------
    Anchored popovers (Popover, Dropdown) — see src/lib/anchor.ts.
    Unlayered so it wins over m-0 utilities. Only under @supports: without anchor positioning, inset: auto would strand
    the panel at the top-left, so the script fallback places it instead.

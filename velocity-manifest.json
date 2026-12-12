@@ -653,7 +653,10 @@
         "icon",
         "logo",
         "newsletter-form",
-        "search-input"
+        "search-input",
+        "breadcrumb",
+        "prose",
+        "theme-toggle"
       ]
     },
     "cleanup": [

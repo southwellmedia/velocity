@@ -1,35 +1,60 @@
 ---
+/**
+ * Label, hint, error and required marker around a custom control.
+ *
+ * Give `for` the control's id and the label points at it, and the hint and the
+ * error get the ids `<for>-hint` and `<for>-error` for the control's
+ * aria-describedby. Without `for`, the label wraps the control, which names it
+ * just as well for one native input, select or textarea.
+ *
+ *   <FormField label="Favorite color" for="color" hint="Pick any color." required>
+ *     <input slot="input" id="color" type="color" name="color" aria-describedby="color-hint" />
+ *   </FormField>
+ */
 import { cn } from '@/lib/cn';
-import { generateId } from '@/lib/utils';
+import Label from '@/components/ui/form/Label/Label.astro';
 
 interface Props {
   label?: string;
+  /** The id of the control this field labels */
+  for?: string;
   error?: string;
   hint?: string;
   required?: boolean;
   class?: string;
 }
 
-const { label, error, hint, required = false, class: className } = Astro.props;
-
-const fieldId = generateId('field');
+const { label, for: controlId, error, hint, required = false, class: className } = Astro.props;
+const wrap = Boolean(label) && !controlId;
 ---
 
 <div class={cn('space-y-1.5', className)}>
   {
-    label && (
-      <label for={fieldId} class="text-sm font-medium leading-none">
-        {label}
-        {required && <span class="text-destructive ml-0.5">*</span>}
-      </label>
+    wrap ? (
+      <Label class="flex flex-col gap-1.5">
+        <span>
+          {label}
+          {required && <span class="text-destructive ml-0.5" aria-hidden="true">*</span>}
+        </span>
+        <slot name="input" />
+        <slot />
+      </Label>
+    ) : (
+      <>
+        {label && (
+          <Label for={controlId} required={required}>
+            {label}
+          </Label>
+        )}
+        <slot name="input" />
+        <slot />
+      </>
     )
   }
 
-  <slot name="input" id={fieldId} />
-
   {
     error && (
-      <p class="text-sm text-destructive" role="alert">
+      <p id={controlId ? `${controlId}-error` : undefined} class="text-destructive text-sm" role="alert">
         {error}
       </p>
     )
@@ -37,7 +62,7 @@ const fieldId = generateId('field');
 
   {
     hint && !error && (
-      <p class="text-sm text-muted-foreground">
+      <p id={controlId ? `${controlId}-hint` : undefined} class="text-muted-foreground text-sm">
         {hint}
       </p>
     )
