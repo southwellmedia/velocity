@@ -1,126 +1,15 @@
 ---
-import { cn } from '@/lib/cn';
-import { getLocale, useTranslations } from '@/i18n';
+/**
+ * Kept so existing imports keep working; the toggle is ui/navigation/ThemeToggle.
+ * Keeps the id="theme-toggle" this component always had: projects' own tests
+ * (tests/e2e/i18n.spec.ts) find the toggle by it.
+ */
+import ThemeToggle from '@/components/ui/navigation/ThemeToggle/ThemeToggle.astro';
 
 interface Props {
   class?: string;
+  id?: string;
 }
-
-const { class: className } = Astro.props;
-const t = useTranslations(getLocale(Astro));
 ---
 
-<button
-  type="button"
-  id="theme-toggle"
-  class={cn(
-    'inline-flex items-center justify-center rounded-md p-2',
-    'text-muted-foreground hover:text-foreground hover:bg-secondary',
-    'transition-colors duration-(--transition-fast)',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-    className
-  )}
-  aria-label={t('a11y.toggleTheme')}
-  data-theme-toggle
->
-  <!-- Sun icon (shown in dark mode) -->
-  <svg
-    class="h-5 w-5 hidden dark:block"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    stroke-width="2"
-    aria-hidden="true"
-  >
-    <path
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
-    />
-  </svg>
-
-  <!-- Moon icon (shown in light mode) -->
-  <svg
-    class="h-5 w-5 block dark:hidden"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    stroke-width="2"
-    aria-hidden="true"
-  >
-    <path
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
-    />
-  </svg>
-</button>
-
-<script>
-  // Two states, per the site default: follow the default (nothing stored), or
-  // the opposite of it (stored literally). Toggling back to what the default
-  // would show removes the stored value instead of pinning it, so a visitor who
-  // undoes their change keeps following the system from then on.
-  const KEY = 'theme';
-  const root = document.documentElement;
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-
-  // Used when storage is blocked, so the choice still holds for this page.
-  let memory: string | null = null;
-  let storageWorks = true;
-
-  function read(): string | null {
-    if (!storageWorks) return memory;
-    try {
-      return localStorage.getItem(KEY);
-    } catch {
-      storageWorks = false;
-      return memory;
-    }
-  }
-
-  function write(value: string | null) {
-    memory = value;
-    try {
-      if (value) localStorage.setItem(KEY, value);
-      else localStorage.removeItem(KEY);
-    } catch {
-      storageWorks = false;
-    }
-  }
-
-  function defaultIsDark() {
-    const fallback = root.dataset.defaultTheme || 'system';
-    return fallback === 'dark' || (fallback === 'system' && media.matches);
-  }
-
-  function render() {
-    const stored = read();
-    const dark = stored === 'dark' || (stored !== 'light' && defaultIsDark());
-    root.classList.toggle('dark', dark);
-  }
-
-  function initThemeToggle() {
-    render();
-    if (root.dataset.themeToggleInit) return;
-    root.dataset.themeToggleInit = 'true';
-
-    document.addEventListener('click', (event) => {
-      if (!(event.target as Element).closest('[data-theme-toggle]')) return;
-      const targetDark = !root.classList.contains('dark');
-      write(targetDark === defaultIsDark() ? null : targetDark ? 'dark' : 'light');
-      render();
-    });
-
-    // Follow the OS live while nothing is stored, and keep other tabs in step.
-    media.addEventListener('change', render);
-    window.addEventListener('storage', (event) => {
-      if (event.key === KEY || event.key === null) render();
-    });
-  }
-
-  initThemeToggle();
-  document.addEventListener('astro:after-swap', initThemeToggle);
-</script>
+<ThemeToggle id="theme-toggle" {...Astro.props} />

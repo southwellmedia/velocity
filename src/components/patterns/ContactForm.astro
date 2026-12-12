@@ -156,7 +156,7 @@ const messages = JSON.stringify({
 
         if (!errorText) {
           message.textContent = msg.success;
-          message.className = 'text-sm text-success';
+          message.className = 'text-sm text-[var(--success-foreground)]';
           form.reset();
         } else {
           message.textContent = errorText;

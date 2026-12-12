@@ -84,6 +84,21 @@ This file lists every component Velocity ships. Read it before reading component
 | [Timeline](#timeline) | `@/components/blocks/Timeline.astro` | Dated events down a line (history, milestones): date, title and an optional line each; in its own band or bare. |
 | [Team](#team) | `@/components/blocks/Team.astro` | People in a grid: portrait (MediaSlot or placeholder), name, role, an optional line and icon links. |
 | [Breadcrumbs](#breadcrumbs) | `@/components/seo/Breadcrumbs.astro` | Breadcrumb trail with BreadcrumbList structured data; an item without href is the current page. |
+| [Breadcrumb](#breadcrumb) | `@/components/ui/navigation/Breadcrumb/Breadcrumb.astro` | Trail of links to the current page (aria-current="page"), chevron or slash separators, optional icons, and maxItems to fold a long middle into an ellipsis. |
+| [NavigationMenu](#navigationmenu) | `@/components/ui/navigation/NavigationMenu/NavigationMenu.astro` | Main links where some open a panel of links with icons and descriptions (one or two columns, optional footer link). Native popovers anchored to their buttons; opens on hover with a mouse, arrow keys along the bar and through a panel. |
+| [ThemeToggle](#themetoggle) | `@/components/ui/navigation/ThemeToggle/ThemeToggle.astro` | Light/dark switch that follows the site default until pressed, remembers the choice in localStorage and keeps every open tab in step. |
+| [Label](#label) | `@/components/ui/form/Label/Label.astro` | The label of a form control in the type every Velocity field uses, with a required asterisk hidden from screen readers. |
+| [Slider](#slider) | `@/components/ui/form/Slider/Slider.astro` | Native range input with label, live value (prefix/suffix, also read to screen readers), marks under the track and a brand-coloured fill. Submits with a form, full keyboard support. |
+| [Combobox](#combobox) | `@/components/ui/form/Combobox/Combobox.astro` | Searchable select: type to narrow a long list, arrow keys and Enter to pick, Escape to close then clear. ARIA combobox pattern; submits the chosen value, works with required and form reset. |
+| [Toggle](#toggle) | `@/components/ui/form/Toggle/Toggle.astro` | A button that stays pressed (aria-pressed), with icon, icon-only and outline variants; fires velocity:toggle and can send a value with a form while pressed. |
+| [ButtonGroup](#buttongroup) | `@/components/ui/form/ButtonGroup/ButtonGroup.astro` | Joins related buttons into one bar (horizontal or vertical): shared borders merge, inner corners square, role="group" with a label. |
+| [InputGroup](#inputgroup) | `@/components/ui/form/InputGroup/InputGroup.astro` | An input with fixed text (prefix/suffix, read by screen readers), a leading icon, or a button in its start/end slots, inside one border and focus ring. |
+| [CheckboxGroup](#checkboxgroup) | `@/components/ui/form/CheckboxGroup/CheckboxGroup.astro` | Several checkboxes under one question in a fieldset with a legend, in a list, a row or columns; required means at least one, enforced by the browser. |
+| [AlertDialog](#alertdialog) | `@/components/ui/overlay/AlertDialog/AlertDialog.astro` | Asks before something that cannot be undone: role="alertdialog", closed only by its buttons or Escape, Cancel focused first; confirms by closing with returnValue "confirm" or by posting to an action. |
+| [HoverCard](#hovercard) | `@/components/ui/overlay/HoverCard/HoverCard.astro` | Preview card that opens while a link is hovered or focused (after a pause), stays while the pointer moves onto it, closes on Escape. A manual popover anchored to the link. |
+| [ScrollArea](#scrollarea) | `@/components/ui/layout/ScrollArea/ScrollArea.astro` | A box that scrolls on its own with thin themed scrollbars, CSS-only edge fades where more content waits, and keyboard scrolling (a focusable, labelled region). |
+| [AspectRatio](#aspectratio) | `@/components/ui/layout/AspectRatio/AspectRatio.astro` | Keeps a box at a fixed shape (16/9, 1, 4/3…) at any width; images and videos inside are cropped to cover, and the page does not jump as they load. |
+| [Prose](#prose) | `@/components/ui/content/Prose/Prose.astro` | Long-form text from Markdown, MDX or a CMS rich-text field in the theme type (display headings, brand links, tinted inline code, dark mode), in three sizes. |
 
 ## Button
 
@@ -186,7 +201,7 @@ CVA definitions from `input.variants.ts`.
 import Input from '@/components/ui/form/Input/Input.astro';
 ---
 
-<Input name="email" type="email" label="Email" hint="We never share it." leadingIcon="mail" required />
+<Input class="w-full max-w-xs" name="email" type="email" label="Email" placeholder="you@example.com" hint="We never share it." leadingIcon="mail" required />
 ```
 
 ### Use instead
@@ -234,7 +249,14 @@ CVA definitions from `textarea.variants.ts`.
 import Textarea from '@/components/ui/form/Textarea/Textarea.astro';
 ---
 
-<Textarea name="message" label="Message" rows={6} error="Please enter a message." />
+<Textarea
+  class="w-full max-w-sm"
+  name="message"
+  label="Message"
+  rows={4}
+  placeholder="Tell us about your project"
+  hint="A few lines is plenty. We reply within a day."
+/>
 ```
 
 ## Select
@@ -288,12 +310,15 @@ import Select from '@/components/ui/form/Select/Select.astro';
 ---
 
 <Select
+  class="w-full max-w-xs"
   name="plan"
   label="Plan"
   placeholder="Choose a plan"
+  hint="You can change plans at any time."
   options={[
-    { value: 'starter', label: 'Starter' },
-    { value: 'pro', label: 'Pro' },
+    { value: 'starter', label: 'Starter, free' },
+    { value: 'pro', label: 'Pro, $29 a month' },
+    { value: 'team', label: 'Team, $79 a month' },
   ]}
 />
 ```
@@ -309,6 +334,7 @@ Native checkbox with label, optional description and error message. A label with
 - **Import:** `import Checkbox from '@/components/ui/form/Checkbox/Checkbox.astro';`
 - **React island:** `import { Checkbox } from '@/components/ui/form/Checkbox/Checkbox';`
 - **Registry id:** `checkbox` · **Category:** UI Components / Form
+- **Uses:** Icon
 - **Files:** `src/components/ui/form/Checkbox/Checkbox.astro`, `src/components/ui/form/Checkbox/Checkbox.tsx`, `src/components/ui/form/Checkbox/checkbox.variants.ts`, `src/components/ui/form/Checkbox/index.ts`
 
 ### Props
@@ -340,11 +366,12 @@ CVA definitions from `checkbox.variants.ts`.
 import Checkbox from '@/components/ui/form/Checkbox/Checkbox.astro';
 ---
 
-<Checkbox name="updates" label="Send me product updates" description="You can unsubscribe at any time." />
-
-<Checkbox name="terms" required>
-  I agree to the <a href="/terms" class="underline">terms</a>
-</Checkbox>
+<div class="grid gap-4">
+  <Checkbox name="updates" label="Send me product updates" description="One email a month. Unsubscribe at any time." checked />
+  <Checkbox name="terms" required>
+    I agree to the <a href="/terms" class="underline underline-offset-2">terms</a>
+  </Checkbox>
+</div>
 ```
 
 ### Use instead
@@ -399,11 +426,13 @@ import Radio from '@/components/ui/form/Radio/Radio.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 ---
 
-<fieldset class="space-y-3">
-  <legend class="text-sm font-medium">Billing</legend>
-  <Radio name="billing" value="monthly" label="Monthly" checked />
-  <Radio name="billing" value="yearly" label="Yearly" description="Two months free" variant="card">
-    <Icon slot="media" name="calendar" />
+<fieldset class="grid w-full max-w-sm gap-3">
+  <legend class="mb-3 text-sm font-medium">Billing</legend>
+  <Radio name="billing" value="monthly" label="Monthly" description="$29 a month, cancel any time" variant="card" checked>
+    <Icon slot="media" name="calendar-days" />
+  </Radio>
+  <Radio name="billing" value="yearly" label="Yearly" description="$290 a year, two months free" variant="card">
+    <Icon slot="media" name="calendar-check" />
   </Radio>
 </fieldset>
 ```
@@ -661,8 +690,13 @@ CVA definitions from `avatar.variants.ts`.
 import Avatar from '@/components/ui/data-display/Avatar/Avatar.astro';
 ---
 
-<Avatar src="/avatars/ada.jpg" alt="Ada Lovelace" size="lg" />
-<Avatar fallback="GH" size="sm" />
+<div class="flex items-center gap-3">
+  <Avatar fallback="AR" alt="Ana Ruiz" />
+  <div>
+    <p class="text-sm font-medium">Ana Ruiz</p>
+    <p class="text-foreground-muted text-sm">ana@example.com</p>
+  </div>
+</div>
 ```
 
 ### Use instead
@@ -707,12 +741,14 @@ import AvatarGroup from '@/components/ui/data-display/AvatarGroup/AvatarGroup.as
 ---
 
 <AvatarGroup
-  max={3}
+  max={4}
   avatars={[
-    { src: '/avatars/ada.jpg', alt: 'Ada Lovelace' },
-    { alt: 'Grace Hopper' },
-    { fallback: 'AT' },
-    { alt: 'Alan Kay' },
+    { fallback: 'AR', alt: 'Ana Ruiz' },
+    { fallback: 'SL', alt: 'Sam Lee' },
+    { fallback: 'PN', alt: 'Priya Natarajan' },
+    { fallback: 'JB', alt: 'Jordan Blake' },
+    { fallback: 'MK', alt: 'Mia Kim' },
+    { fallback: 'TO', alt: 'Tomás Ortiz' },
   ]}
 />
 ```
@@ -952,10 +988,11 @@ import Card from '@/components/ui/data-display/Card/Card.astro';
 ---
 
 <Carousel label="Customer stories" perView={3}>
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-  <Card>Four</Card>
+  <Card><p class="text-foreground text-sm font-medium">Oakhaven Realty</p><p class="text-foreground-muted mt-1 text-sm">Listings went live in a week.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Plinth Studio</p><p class="text-foreground-muted mt-1 text-sm">A 100 Lighthouse score on every page.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Northline Clinic</p><p class="text-foreground-muted mt-1 text-sm">Bookings up a third since launch.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Halcyon Travel</p><p class="text-foreground-muted mt-1 text-sm">Three languages from one site.</p></Card>
+  <Card><p class="text-foreground text-sm font-medium">Kestrel Coffee</p><p class="text-foreground-muted mt-1 text-sm">The team edits the menu daily.</p></Card>
 </Carousel>
 ```
 
@@ -1142,6 +1179,8 @@ Modal on the native `<dialog>` (showModal): focus containment, Escape, backdrop 
 | `label` | `string` |  |  | Accessible name when there is no visible title |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` |  |  |
 | `closedby` | `'any' \| 'closerequest' \| 'none'` | `'any'` |  | 'any': Escape and backdrop click close it (default). 'closerequest': Escape only. 'none': only your code closes it. |
+| `alert` | `boolean` | `false` |  | An urgent question that needs an answer (role="alertdialog"); see AlertDialog |
+| `hideClose` | `boolean` | `false` |  | Hide the close button in the corner |
 | `class` | `string` |  |  |  |
 
 **Slots:** `default`, `footer`
@@ -1339,9 +1378,19 @@ interface Tab {
 import Tabs from '@/components/ui/overlay/Tabs/Tabs.astro';
 ---
 
-<Tabs tabs={[{ id: 'overview', label: 'Overview' }, { id: 'pricing', label: 'Pricing' }]}>
-  <div data-tab-content="overview">Overview content</div>
-  <div data-tab-content="pricing">Pricing content</div>
+<Tabs tabs={[{ id: 'overview', label: 'Overview' }, { id: 'pricing', label: 'Pricing' }, { id: 'faq', label: 'FAQ' }]}>
+  <div data-tab-content="overview">
+    <p class="text-foreground font-medium">A site that's fast from the first page.</p>
+    <p class="text-foreground-muted mt-1 text-sm">Static pages, translated routes and an accessible design system, ready to deploy.</p>
+  </div>
+  <div data-tab-content="pricing">
+    <p class="text-foreground font-medium">Free and MIT licensed.</p>
+    <p class="text-foreground-muted mt-1 text-sm">Premium templates start at $49.</p>
+  </div>
+  <div data-tab-content="faq">
+    <p class="text-foreground font-medium">Can I use it for client work?</p>
+    <p class="text-foreground-muted mt-1 text-sm">Yes, on as many sites as you like.</p>
+  </div>
 </Tabs>
 ```
 
@@ -1391,12 +1440,23 @@ import VerticalTabs from '@/components/ui/overlay/VerticalTabs/VerticalTabs.astr
 <VerticalTabs
   mobileVariant="sheet"
   tabs={[
-    { id: 'account', label: 'Account', description: 'Profile and email', icon: 'settings' },
+    { id: 'account', label: 'Account', description: 'Profile and email', icon: 'user' },
     { id: 'security', label: 'Security', description: 'Password and 2FA', icon: 'shield' },
+    { id: 'billing', label: 'Billing', description: 'Plan and invoices', icon: 'credit-card' },
   ]}
 >
-  <div data-tab-content="account">Account settings</div>
-  <div data-tab-content="security">Security settings</div>
+  <div data-tab-content="account" class="space-y-1">
+    <h3 class="font-medium">Account</h3>
+    <p class="text-foreground-muted text-sm">Your name, email and the language the dashboard speaks.</p>
+  </div>
+  <div data-tab-content="security" class="space-y-1">
+    <h3 class="font-medium">Security</h3>
+    <p class="text-foreground-muted text-sm">Change your password and turn on two-factor sign-in.</p>
+  </div>
+  <div data-tab-content="billing" class="space-y-1">
+    <h3 class="font-medium">Billing</h3>
+    <p class="text-foreground-muted text-sm">You are on Pro, renewing on 1 January.</p>
+  </div>
 </VerticalTabs>
 ```
 
@@ -1503,8 +1563,15 @@ CVA definitions from `separator.variants.ts`.
 import Separator from '@/components/ui/layout/Separator/Separator.astro';
 ---
 
-<Separator label="or" />
-<div class="flex h-6 items-center gap-3">Docs <Separator orientation="vertical" /> Blog</div>
+<div class="w-full max-w-xs">
+  <p class="text-foreground text-sm font-medium">Velocity UI</p>
+  <p class="text-foreground-muted text-sm">Components for Astro.</p>
+  <Separator class="my-4" />
+  <div class="text-foreground flex h-5 items-center gap-4 text-sm">
+    Docs <Separator orientation="vertical" /> Components <Separator orientation="vertical" /> Blog
+  </div>
+  <Separator label="or" class="my-4" />
+</div>
 ```
 
 ### Use instead
@@ -1561,6 +1628,7 @@ Static code display with a window header, optional filename, line numbers and a 
 
 - **Import:** `import CodeBlock from '@/components/ui/content/CodeBlock/CodeBlock.astro';`
 - **Registry id:** `code-block` · **Category:** UI Components / Content
+- **Uses:** Icon
 - **Files:** `src/components/ui/content/CodeBlock/CodeBlock.astro`, `src/components/ui/content/CodeBlock/index.ts`
 
 ### Props
@@ -1732,6 +1800,7 @@ Row of overlapping avatar circles (images or placeholders) next to a short trust
 
 - **Import:** `import SocialProof from '@/components/ui/marketing/SocialProof/SocialProof.astro';`
 - **Registry id:** `social-proof` · **Category:** UI Components / Marketing
+- **Uses:** Icon
 - **Files:** `src/components/ui/marketing/SocialProof/SocialProof.astro`, `src/components/ui/marketing/SocialProof/index.ts`
 
 ### Props
@@ -1740,6 +1809,7 @@ Row of overlapping avatar circles (images or placeholders) next to a short trust
 |------|------|---------|----------|-------|
 | `avatars` | `string[]` |  |  | Array of avatar image URLs (if not provided, shows placeholder circles) |
 | `avatarCount` | `number` | `3` |  | Number of placeholder circles to display (only used when avatars not provided) |
+| `initials` | `string[]` |  |  | Initials for the circles, when there are no images |
 | `text` | `string` |  | yes | Trust indicator text |
 | `size` | `'sm' \| 'md'` | `'sm'` |  | Size of avatars |
 | `class` | `string` |  |  | Additional CSS classes |
@@ -1751,7 +1821,7 @@ Row of overlapping avatar circles (images or placeholders) next to a short trust
 import SocialProof from '@/components/ui/marketing/SocialProof/SocialProof.astro';
 ---
 
-<SocialProof text="Trusted by 2,000+ teams" avatarCount={4} size="md" />
+<SocialProof text="Trusted by 2,000+ teams" initials={['AR', 'SL', 'PN', 'JB']} size="md" />
 ```
 
 ### Use instead
@@ -1933,6 +2003,7 @@ Label, hint, error and required marker around a custom control passed in the inp
 
 - **Import:** `import FormField from '@/components/patterns/FormField.astro';`
 - **Registry id:** `form-field` · **Category:** Patterns
+- **Uses:** Label
 - **Files:** `src/components/patterns/FormField.astro`
 
 ### Props
@@ -1940,12 +2011,13 @@ Label, hint, error and required marker around a custom control passed in the inp
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `label` | `string` |  |  |  |
+| `for` | `string` |  |  | The id of the control this field labels |
 | `error` | `string` |  |  |  |
 | `hint` | `string` |  |  |  |
 | `required` | `boolean` | `false` |  |  |
 | `class` | `string` |  |  |  |
 
-**Slots:** `input`
+**Slots:** `input`, `default`
 
 ### Example
 
@@ -1954,9 +2026,17 @@ Label, hint, error and required marker around a custom control passed in the inp
 import FormField from '@/components/patterns/FormField.astro';
 ---
 
-<FormField label="Favorite color" hint="Pick any color." required>
-  <input slot="input" type="color" name="color" class="h-10 w-16 rounded-md border border-border" />
-</FormField>
+<div class="grid w-full max-w-sm gap-5">
+  <FormField label="Site address" for="subdomain" error="That address is taken. Try another." required>
+    <div slot="input" class="border-destructive bg-background focus-within:ring-ring flex h-10 overflow-hidden rounded-lg border text-sm focus-within:ring-2">
+      <input id="subdomain" name="subdomain" value="northline" aria-invalid="true" aria-describedby="subdomain-error" class="min-w-0 flex-1 bg-transparent px-3 outline-none" />
+      <span class="bg-background-secondary text-foreground-muted border-border flex items-center border-l px-3">.velocity.site</span>
+    </div>
+  </FormField>
+  <FormField label="Launch date" for="launch" hint="We'll have a preview ready a week before.">
+    <input slot="input" id="launch" type="date" name="launch" value="2027-02-01" aria-describedby="launch-hint" class="border-border bg-background text-foreground focus-visible:ring-ring h-10 w-full rounded-lg border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none" />
+  </FormField>
+</div>
 ```
 
 ### Use instead
@@ -2158,7 +2238,7 @@ Site header with logo, nav from nav.config.ts, CTA, action buttons, theme toggle
 
 - **Import:** `import Header from '@/components/layout/Header.astro';`
 - **Registry id:** `header` · **Category:** Layout Components
-- **Uses:** Button, Icon, Logo
+- **Uses:** Button, Icon, Logo, ThemeToggle
 - **Files:** `src/components/layout/Header.astro`, `src/components/layout/header.variants.ts`
 
 ### Props
@@ -2338,7 +2418,7 @@ Cookie consent banner and settings dialog with Google Consent Mode v2; renders o
 
 - **Import:** `import ConsentBanner from '@/components/ui/overlay/ConsentBanner/ConsentBanner.astro';`
 - **Registry id:** `consent-banner` · **Category:** UI Components / Overlay
-- **Uses:** Dialog, Button, Switch
+- **Uses:** Dialog, Button, Switch, Icon
 - **Files:** `src/components/ui/overlay/ConsentBanner/ConsentBanner.astro`, `src/components/ui/overlay/ConsentBanner/index.ts`
 
 ### Props
@@ -2371,6 +2451,7 @@ Consent-aware Google Maps embed by coordinates or address; shows a setup prompt 
 
 - **Import:** `import GoogleMap from '@/components/ui/data-display/GoogleMap/GoogleMap.astro';`
 - **Registry id:** `google-map` · **Category:** UI Components / Data Display
+- **Uses:** Icon
 - **Files:** `src/components/ui/data-display/GoogleMap/GoogleMap.astro`, `src/components/ui/data-display/GoogleMap/googleMap.variants.ts`, `src/components/ui/data-display/GoogleMap/index.ts`
 
 ### Props
@@ -2502,6 +2583,7 @@ Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a l
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `photo` | `string` |  |  | File name in src/assets/photos/, without the extension |
+| `src` | `ImageMetadata \| string` |  |  | An imported image or an address; wins over `photo` |
 | `alt` | `string` | `''` |  |  |
 | `label` | `string` |  |  | What belongs here, shown on the placeholder |
 | `ratio` | `'16/10' \| '4/3' \| '4/5' \| 'fill'` | `'4/3'` |  | 'fill' covers the nearest positioned ancestor, so give that ancestor `relative` |
@@ -2517,7 +2599,7 @@ Optimized image from src/assets/photos/`<photo>` at a fixed aspect ratio, or a l
 import MediaSlot from '@/components/patterns/MediaSlot.astro';
 ---
 
-<MediaSlot photo="team" alt="Our team outside the office" label="Team photo" ratio="4/3" />
+<MediaSlot photo="team" alt="Our team outside the office" label="Team photo" ratio="4/3" class="w-80 rounded-lg" />
 ```
 
 ### Use instead
@@ -2575,8 +2657,12 @@ CVA definitions from `band.variants.ts`.
 import Band from '@/components/blocks/Band.astro';
 ---
 
-<Band eyebrow="Why us" title="Built for speed" tone="invert" width="wide">
-  <div class="grid gap-6 md:grid-cols-3"><!-- cards --></div>
+<Band eyebrow="Why us" title="Built for speed" lead="Every page is static HTML, ready before the click lands." tone="invert" width="wide">
+  <ul class="grid gap-6 md:grid-cols-3">
+    <li class="rounded-lg border border-border p-6"><p class="text-3xl font-semibold">100</p><p class="mt-1 text-sm text-foreground-muted">Lighthouse performance</p></li>
+    <li class="rounded-lg border border-border p-6"><p class="text-3xl font-semibold">0 KB</p><p class="mt-1 text-sm text-foreground-muted">JavaScript by default</p></li>
+    <li class="rounded-lg border border-border p-6"><p class="text-3xl font-semibold">3</p><p class="mt-1 text-sm text-foreground-muted">Languages out of the box</p></li>
+  </ul>
 </Band>
 ```
 
@@ -2818,8 +2904,9 @@ import Testimonials from '@/components/blocks/Testimonials.astro';
 <Testimonials
   title="What customers say"
   items={[
-    { quote: 'Fast, friendly and on time.', name: 'Ana Ruiz', role: 'Patient since 2021', rating: 5 },
-    { quote: 'The best decision we made this year.', name: 'Sam Lee', role: 'Owner, Lee & Co' },
+    { quote: 'Fast, friendly and on time. Booking took a minute and the reminder came the day before.', name: 'Ana Ruiz', role: 'Patient since 2021', rating: 5 },
+    { quote: 'The best decision we made this year. Our new site loads instantly and the team edits it themselves.', name: 'Sam Lee', role: 'Owner, Lee & Co', rating: 5 },
+    { quote: 'Clear prices, no surprises, and they answered every question the same day.', name: 'Jordan Blake', role: 'Client since 2023', rating: 5 },
   ]}
 />
 ```
@@ -2935,9 +3022,12 @@ import FeatureGrid from '@/components/blocks/FeatureGrid.astro';
   eyebrow="Why Velocity"
   title="Everything a site needs"
   items={[
-    { icon: 'zap', title: 'Fast by default', body: 'Static HTML, no client router.' },
-    { icon: 'globe', title: 'Every language', body: 'Translated URLs and hreflang.' },
-    { icon: 'shield-check', title: 'Strict CSP', body: 'Hash-based script policy.' },
+    { icon: 'zap', title: 'Fast by default', body: 'Static HTML and no client router, so pages are ready before the click lands.' },
+    { icon: 'globe', title: 'Every language', body: 'Translated URLs, hreflang and labels in English, Spanish and French.' },
+    { icon: 'shield-check', title: 'Strict CSP', body: 'A hash-based script policy on every page, with no unsafe-inline.' },
+    { icon: 'accessibility', title: 'Accessible', body: 'Every page checked with axe in light and dark before it ships.' },
+    { icon: 'search', title: 'Search built in', body: 'A full-text index of the site, built at deploy time.' },
+    { icon: 'palette', title: 'Your brand', body: 'One file of design tokens sets colours, fonts and corners everywhere.' },
   ]}
 />
 ```
@@ -3091,13 +3181,13 @@ interface Logo {
 ```astro
 ---
 import LogoCloud from '@/components/blocks/LogoCloud.astro';
-import acme from '@/assets/logos/acme.svg';
+// Files in public/logos/ are addressed by path; an imported SVG or PNG works too.
 ---
 
 <LogoCloud
   label="Trusted by teams at"
   logos={[
-    { name: 'Acme', src: acme },
+    { name: 'Acme', src: '/logos/acme.svg' },
     { name: 'Globex', src: '/logos/globex.svg', href: 'https://example.com' },
   ]}
 />
@@ -3155,6 +3245,7 @@ import StatsBand from '@/components/blocks/StatsBand.astro';
     { value: '100', label: 'Lighthouse performance' },
     { value: '0 KB', label: 'JavaScript by default' },
     { value: '3', label: 'Languages out of the box' },
+    { value: '74', label: 'Components, all accessible' },
   ]}
 />
 ```
@@ -3306,6 +3397,8 @@ interface Person {
   bio?: string;
   /** Photo file name in src/assets/photos/, without the extension */
   photo?: string;
+  /** An imported image or an address, where the photo isn't in src/assets/photos/ */
+  image?: ImageMetadata | string;
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
 }
 ```
@@ -3318,10 +3411,12 @@ import Team from '@/components/blocks/Team.astro';
 ---
 
 <Team
-  title="Meet the team"
+  eyebrow="Our people"
+  title="The team behind the work"
   people={[
-    { name: 'Ana Ruiz', role: 'Founder', photo: 'ana', links: [{ label: 'Email', href: 'mailto:ana@example.com', icon: 'mail' }] },
-    { name: 'Sam Lee', role: 'Designer' },
+    { name: 'Ana Ruiz', role: 'Founder and lead developer', bio: 'Twelve years of building fast sites for clinics, studios and shops.', links: [{ label: 'Email', href: 'mailto:ana@example.com', icon: 'mail' }, { label: 'Website', href: 'https://example.com', icon: 'globe' }] },
+    { name: 'Sam Lee', role: 'Design director', bio: 'Turns a brand into a system: type, colour and every state in between.', links: [{ label: 'Email', href: 'mailto:sam@example.com', icon: 'mail' }] },
+    { name: 'Priya Natarajan', role: 'Content strategist', bio: 'Writes the pages people actually read, in three languages.', links: [{ label: 'Email', href: 'mailto:priya@example.com', icon: 'mail' }] },
   ]}
 />
 ```
@@ -3336,6 +3431,7 @@ Breadcrumb trail with BreadcrumbList structured data; an item without href is th
 
 - **Import:** `import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';`
 - **Registry id:** `breadcrumbs` · **Category:** SEO
+- **Uses:** Breadcrumb
 - **Files:** `src/components/seo/Breadcrumbs.astro`
 
 ### Props
@@ -3343,16 +3439,9 @@ Breadcrumb trail with BreadcrumbList structured data; an item without href is th
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `items` | `BreadcrumbItem[]` |  | yes |  |
+| `separator` | `'chevron' \| 'slash'` |  |  |  |
+| `maxItems` | `number` |  |  |  |
 | `class` | `string` |  |  |  |
-
-Types:
-
-```ts
-interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
-```
 
 ### Example
 
@@ -3367,3 +3456,690 @@ import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
 ### Use instead
 
 - Use Breadcrumbs for any page trail, e.g. in PageHero's breadcrumbs slot, instead of a hand-built list and hand-written BreadcrumbList data.
+
+## Breadcrumb
+
+Trail of links to the current page (aria-current="page"), chevron or slash separators, optional icons, and maxItems to fold a long middle into an ellipsis.
+
+- **Import:** `import Breadcrumb from '@/components/ui/navigation/Breadcrumb/Breadcrumb.astro';`
+- **Registry id:** `breadcrumb` · **Category:** UI Components / Navigation
+- **Uses:** Icon
+- **Files:** `src/components/ui/navigation/Breadcrumb/Breadcrumb.astro`, `src/components/ui/navigation/Breadcrumb/breadcrumb.variants.ts`, `src/components/ui/navigation/Breadcrumb/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `items` | `BreadcrumbItem[]` |  | yes |  |
+| `separator` | `'chevron' \| 'slash'` | `'chevron'` |  |  |
+| `maxItems` | `number` |  |  | Show the first item and the last maxItems - 1, with "…" between (2 or more; the "…" is not counted) |
+| `size` | `NonNullable<BreadcrumbVariants['size']>` | `'md'` |  |  |
+| `class` | `string` |  |  |  |
+
+Types:
+
+```ts
+interface BreadcrumbItem {
+  label: string;
+  /** Leave out on the last item: it is the current page */
+  href?: string;
+  /** A Lucide icon name shown before the label */
+  icon?: string;
+}
+```
+
+### Variants
+
+CVA definitions from `breadcrumb.variants.ts`.
+
+`breadcrumbLinkVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `size` | `sm`, `md` | `md` |
+| `current` | `true`, `false` | `false` |
+
+### Example
+
+```astro
+---
+import Breadcrumb from '@/components/ui/navigation/Breadcrumb/Breadcrumb.astro';
+---
+
+<Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: 'Roofing' }]} />
+```
+
+### Use instead
+
+- Use seo/Breadcrumbs on real pages: it renders Breadcrumb and adds the schema.org BreadcrumbList.
+
+## NavigationMenu
+
+Main links where some open a panel of links with icons and descriptions (one or two columns, optional footer link). Native popovers anchored to their buttons; opens on hover with a mouse, arrow keys along the bar and through a panel.
+
+- **Import:** `import NavigationMenu from '@/components/ui/navigation/NavigationMenu/NavigationMenu.astro';`
+- **Registry id:** `navigation-menu` · **Category:** UI Components / Navigation
+- **Uses:** Icon
+- **Files:** `src/components/ui/navigation/NavigationMenu/NavigationMenu.astro`, `src/components/ui/navigation/NavigationMenu/navigation-menu.variants.ts`, `src/components/ui/navigation/NavigationMenu/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `label` | `string` |  | yes | Names the navigation for screen readers, such as "Main" |
+| `items` | `Item[]` |  | yes |  |
+| `hover` | `boolean` | `true` |  | Open panels when the mouse rests on their button |
+| `align` | `'start' \| 'end'` | `'start'` |  |  |
+| `class` | `string` |  |  |  |
+
+Types:
+
+```ts
+interface Link {
+  label: string;
+  href: string;
+  description?: string;
+  /** A Lucide icon name */
+  icon?: string;
+  /** The page being shown, or a section it belongs to */
+  current?: boolean;
+}
+interface Group {
+  label: string;
+  items: Link[];
+  /** Lay the panel's links out in one or two columns */
+  columns?: 1 | 2;
+  /** A link under the panel's list, such as "All services" */
+  footer?: { label: string; href: string };
+  current?: boolean;
+}
+type Item = Link | Group;
+```
+
+### Variants
+
+CVA definitions from `navigation-menu.variants.ts`.
+
+`navigationTriggerVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `current` | `true`, `false` | `false` |
+
+### Example
+
+```astro
+---
+import NavigationMenu from '@/components/ui/navigation/NavigationMenu/NavigationMenu.astro';
+---
+
+<NavigationMenu label="Main" items={[
+  { label: 'Services', columns: 2, items: [
+    { label: 'Roofing', href: '/services/roofing', description: 'Repairs and new roofs', icon: 'house' },
+    { label: 'Gutters', href: '/services/gutters', description: 'Cleaning and guards', icon: 'droplets' },
+  ] },
+  { label: 'About', href: '/about' },
+]} />
+```
+
+### Use instead
+
+- For the site header, use Header (its nav and mobile menu are built in); NavigationMenu is for a custom header or a second bar.
+- On phones, put the same links in a Sheet; NavigationMenu is for wide screens.
+
+## ThemeToggle
+
+Light/dark switch that follows the site default until pressed, remembers the choice in localStorage and keeps every open tab in step.
+
+- **Import:** `import ThemeToggle from '@/components/ui/navigation/ThemeToggle/ThemeToggle.astro';`
+- **Registry id:** `theme-toggle` · **Category:** UI Components / Navigation
+- **Uses:** Icon
+- **Files:** `src/components/ui/navigation/ThemeToggle/ThemeToggle.astro`, `src/components/ui/navigation/ThemeToggle/index.ts`, `src/components/layout/ThemeToggle.astro`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `class` | `string` |  |  |  |
+| `id` | `string` |  |  | An id for the button, such as one a test looks it up by. |
+
+### Example
+
+```astro
+---
+import ThemeToggle from '@/components/ui/navigation/ThemeToggle/ThemeToggle.astro';
+---
+
+<ThemeToggle />
+```
+
+## Label
+
+The label of a form control in the type every Velocity field uses, with a required asterisk hidden from screen readers.
+
+- **Import:** `import Label from '@/components/ui/form/Label/Label.astro';`
+- **Registry id:** `label` · **Category:** UI Components / Form
+- **Files:** `src/components/ui/form/Label/Label.astro`, `src/components/ui/form/Label/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `required` | `boolean` | `false` |  |  |
+
+Also accepts: `HTMLAttributes<'label'>`.
+
+**Slots:** `default`
+
+### Example
+
+```astro
+---
+import Label from '@/components/ui/form/Label/Label.astro';
+import Input from '@/components/ui/form/Input/Input.astro';
+---
+
+<div class="grid w-full max-w-xs gap-1.5">
+  <Label for="company" required>Company</Label>
+  <Input id="company" name="company" placeholder="Acme Inc." required />
+</div>
+```
+
+### Use instead
+
+- Input, Select, Textarea, Combobox and Slider take a label prop; use Label only beside a control of your own, or FormField for label, hint and error together.
+
+## Slider
+
+Native range input with label, live value (prefix/suffix, also read to screen readers), marks under the track and a brand-coloured fill. Submits with a form, full keyboard support.
+
+- **Import:** `import Slider from '@/components/ui/form/Slider/Slider.astro';`
+- **Registry id:** `slider` · **Category:** UI Components / Form
+- **Files:** `src/components/ui/form/Slider/Slider.astro`, `src/components/ui/form/Slider/slider.variants.ts`, `src/components/ui/form/Slider/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `label` | `string` |  |  |  |
+| `hint` | `string` |  |  |  |
+| `min` | `number` | `0` |  |  |
+| `max` | `number` | `100` |  |  |
+| `step` | `number` | `1` |  |  |
+| `value` | `number` | `min` |  |  |
+| `showValue` | `boolean` | `true` |  | Show the current value next to the label |
+| `prefix` | `string` | `''` |  | Written before the shown value, such as "$" |
+| `suffix` | `string` | `''` |  | Written after the shown value, such as "%" or " km" |
+| `marks` | `string[]` |  |  | Labels under the track, spread evenly from min to max |
+| `size` | `NonNullable<SliderVariants['size']>` | `'md'` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<'input'>, 'type' \| 'value' \| 'min' \| 'max' \| 'step' \| 'size'>`.
+
+### Variants
+
+CVA definitions from `slider.variants.ts`.
+
+`sliderVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `size` | `sm`, `md` | `md` |
+
+### Example
+
+```astro
+---
+import Slider from '@/components/ui/form/Slider/Slider.astro';
+---
+
+<Slider name="budget" label="Budget" min={500} max={10000} step={500} value={2500} prefix="$" />
+```
+
+## Combobox
+
+Searchable select: type to narrow a long list, arrow keys and Enter to pick, Escape to close then clear. ARIA combobox pattern; submits the chosen value, works with required and form reset.
+
+- **Import:** `import Combobox from '@/components/ui/form/Combobox/Combobox.astro';`
+- **Registry id:** `combobox` · **Category:** UI Components / Form
+- **Uses:** Icon, Input
+- **Files:** `src/components/ui/form/Combobox/Combobox.astro`, `src/components/ui/form/Combobox/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `name` | `string` |  | yes |  |
+| `label` | `string` |  |  |  |
+| `options` | `Option[]` |  | yes |  |
+| `value` | `string` |  |  | The value chosen to start |
+| `placeholder` | `string` |  |  |  |
+| `hint` | `string` |  |  |  |
+| `error` | `string` |  |  |  |
+| `required` | `boolean` | `false` |  |  |
+| `disabled` | `boolean` | `false` |  |  |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |  |  |
+| `id` | `string` |  |  |  |
+| `class` | `string` |  |  |  |
+
+Types:
+
+```ts
+interface Option {
+  value: string;
+  label: string;
+  /** Smaller text under the label, also searched */
+  description?: string;
+  disabled?: boolean;
+}
+```
+
+### Example
+
+```astro
+---
+import Combobox from '@/components/ui/form/Combobox/Combobox.astro';
+---
+
+<Combobox name="country" label="Country" placeholder="Search countries" required
+  options={[{ value: 'ca', label: 'Canada' }, { value: 'mx', label: 'Mexico' }, { value: 'us', label: 'United States' }]} />
+```
+
+### Use instead
+
+- Use Select for fewer than about ten options: it is native and simpler.
+
+## Toggle
+
+A button that stays pressed (aria-pressed), with icon, icon-only and outline variants; fires velocity:toggle and can send a value with a form while pressed.
+
+- **Import:** `import Toggle from '@/components/ui/form/Toggle/Toggle.astro';`
+- **Registry id:** `toggle` · **Category:** UI Components / Form
+- **Uses:** Icon
+- **Files:** `src/components/ui/form/Toggle/Toggle.astro`, `src/components/ui/form/Toggle/toggle.variants.ts`, `src/components/ui/form/Toggle/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `pressed` | `boolean` | `false` |  |  |
+| `icon` | `string` |  |  | A Lucide icon name |
+| `iconOnly` | `boolean` | `false` |  | Show only the icon; `label` becomes its accessible name |
+| `label` | `string` |  |  |  |
+| `name` | `string` |  |  |  |
+| `value` | `string` | `'on'` |  |  |
+| `variant` | `NonNullable<ToggleVariants['variant']>` | `'default'` |  |  |
+| `size` | `NonNullable<ToggleVariants['size']>` | `'md'` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<'button'>, 'name' \| 'value'>`.
+
+**Slots:** `default`
+
+### Variants
+
+CVA definitions from `toggle.variants.ts`.
+
+`toggleVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `variant` | `default`, `outline` | `default` |
+| `size` | `sm`, `md`, `lg` | `md` |
+| `iconOnly` | `true` |  |
+
+### Example
+
+```astro
+---
+import Toggle from '@/components/ui/form/Toggle/Toggle.astro';
+---
+
+<div class="border-border flex items-center gap-1 rounded-lg border p-1">
+  <Toggle label="Bold" icon="bold" iconOnly pressed />
+  <Toggle label="Italic" icon="italic" iconOnly />
+  <Toggle label="Underline" icon="underline" iconOnly />
+</div>
+<Toggle name="open" value="1" variant="outline" icon="clock">Open now</Toggle>
+```
+
+### Use instead
+
+- Use ToggleGroup for one choice out of several, and Switch for a setting that turns on or off.
+
+## ButtonGroup
+
+Joins related buttons into one bar (horizontal or vertical): shared borders merge, inner corners square, role="group" with a label.
+
+- **Import:** `import ButtonGroup from '@/components/ui/form/ButtonGroup/ButtonGroup.astro';`
+- **Registry id:** `button-group` · **Category:** UI Components / Form
+- **Files:** `src/components/ui/form/ButtonGroup/ButtonGroup.astro`, `src/components/ui/form/ButtonGroup/button-group.variants.ts`, `src/components/ui/form/ButtonGroup/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `label` | `string` |  | yes | Names the group for screen readers |
+| `orientation` | `NonNullable<ButtonGroupVariants['orientation']>` | `'horizontal'` |  |  |
+| `class` | `string` |  |  |  |
+
+**Slots:** `default`
+
+### Variants
+
+CVA definitions from `button-group.variants.ts`.
+
+`buttonGroupVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `orientation` | `horizontal`, `vertical` | `horizontal` |
+
+### Example
+
+```astro
+---
+import ButtonGroup from '@/components/ui/form/ButtonGroup/ButtonGroup.astro';
+import Button from '@/components/ui/form/Button/Button.astro';
+---
+
+<ButtonGroup label="Pages">
+  <Button variant="outline" leadingIcon="chevron-left">Previous</Button>
+  <Button variant="outline" trailingIcon="chevron-right">Next</Button>
+</ButtonGroup>
+```
+
+## InputGroup
+
+An input with fixed text (prefix/suffix, read by screen readers), a leading icon, or a button in its start/end slots, inside one border and focus ring.
+
+- **Import:** `import InputGroup from '@/components/ui/form/InputGroup/InputGroup.astro';`
+- **Registry id:** `input-group` · **Category:** UI Components / Form
+- **Uses:** Icon
+- **Files:** `src/components/ui/form/InputGroup/InputGroup.astro`, `src/components/ui/form/InputGroup/input-group.variants.ts`, `src/components/ui/form/InputGroup/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `label` | `string` |  |  |  |
+| `hint` | `string` |  |  |  |
+| `error` | `string` |  |  |  |
+| `prefix` | `string` |  |  | Text shown before the input, such as "https://" or "$" |
+| `suffix` | `string` |  |  | Text shown after the input, such as "USD" or ".com" |
+| `leadingIcon` | `string` |  |  | A Lucide icon name shown before the input |
+| `size` | `NonNullable<InputGroupVariants['size']>` | `'md'` |  |  |
+
+Also accepts: `Omit<HTMLAttributes<'input'>, 'size' \| 'prefix'>`.
+
+**Slots:** `start`, `end`
+
+### Variants
+
+CVA definitions from `input-group.variants.ts`.
+
+`inputGroupVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `size` | `sm`, `md`, `lg` | `md` |
+
+### Example
+
+```astro
+---
+import InputGroup from '@/components/ui/form/InputGroup/InputGroup.astro';
+import Button from '@/components/ui/form/Button/Button.astro';
+---
+
+<InputGroup name="site" label="Website" prefix="https://" placeholder="example.com" />
+<InputGroup name="code" label="Discount code">
+  <Button slot="end" variant="secondary" size="sm">Apply</Button>
+</InputGroup>
+```
+
+### Use instead
+
+- Use Input with leadingIcon or trailingIcon when all you need is an icon inside the field.
+
+## CheckboxGroup
+
+Several checkboxes under one question in a fieldset with a legend, in a list, a row or columns; required means at least one, enforced by the browser.
+
+- **Import:** `import CheckboxGroup from '@/components/ui/form/CheckboxGroup/CheckboxGroup.astro';`
+- **Registry id:** `checkbox-group` · **Category:** UI Components / Form
+- **Uses:** Checkbox
+- **Files:** `src/components/ui/form/CheckboxGroup/CheckboxGroup.astro`, `src/components/ui/form/CheckboxGroup/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `name` | `string` |  | yes |  |
+| `label` | `string` |  | yes |  |
+| `options` | `Option[]` |  | yes |  |
+| `value` | `string[]` | `[]` |  | Values ticked to start |
+| `hint` | `string` |  |  |  |
+| `error` | `string` |  |  |  |
+| `required` | `boolean` | `false` |  |  |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` |  |  |
+| `columns` | `1 \| 2 \| 3` | `1` |  | Lay the options out in columns from this width up |
+| `class` | `string` |  |  |  |
+
+Types:
+
+```ts
+interface Option {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+```
+
+### Example
+
+```astro
+---
+import CheckboxGroup from '@/components/ui/form/CheckboxGroup/CheckboxGroup.astro';
+---
+
+<CheckboxGroup name="services" label="What do you need?" required columns={2}
+  options={[{ value: 'design', label: 'Design' }, { value: 'build', label: 'Build' }, { value: 'seo', label: 'SEO' }]} />
+```
+
+### Use instead
+
+- Use Radio buttons or ToggleGroup when only one answer is allowed.
+
+## AlertDialog
+
+Asks before something that cannot be undone: role="alertdialog", closed only by its buttons or Escape, Cancel focused first; confirms by closing with returnValue "confirm" or by posting to an action.
+
+- **Import:** `import AlertDialog from '@/components/ui/overlay/AlertDialog/AlertDialog.astro';`
+- **Registry id:** `alert-dialog` · **Category:** UI Components / Overlay
+- **Uses:** Dialog, Button
+- **Files:** `src/components/ui/overlay/AlertDialog/AlertDialog.astro`, `src/components/ui/overlay/AlertDialog/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `id` | `string` |  | yes |  |
+| `title` | `string` |  | yes |  |
+| `description` | `string` |  |  |  |
+| `confirmLabel` | `string` |  | yes |  |
+| `cancelLabel` | `string` |  | yes |  |
+| `confirmVariant` | `NonNullable<ButtonVariants['variant']>` | `'destructive'` |  | destructive (default) for a loss, primary or brand for anything else |
+| `action` | `string` |  |  | Post the confirmation to this address instead of just closing |
+| `method` | `'post' \| 'get'` | `'post'` |  |  |
+| `size` | `'sm' \| 'md'` | `'sm'` |  |  |
+| `class` | `string` |  |  |  |
+
+**Slots:** `default`
+
+### Example
+
+```astro
+---
+import AlertDialog from '@/components/ui/overlay/AlertDialog/AlertDialog.astro';
+import Button from '@/components/ui/form/Button/Button.astro';
+---
+
+<Button variant="destructive" data-dialog-open="delete-site">Delete site</Button>
+<AlertDialog id="delete-site" title="Delete this site?" description="Its pages and images are removed for good."
+  confirmLabel="Delete site" cancelLabel="Keep it" />
+```
+
+### Use instead
+
+- Use Dialog for anything that is not a yes-or-no question about a risky step.
+
+## HoverCard
+
+Preview card that opens while a link is hovered or focused (after a pause), stays while the pointer moves onto it, closes on Escape. A manual popover anchored to the link.
+
+- **Import:** `import HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';`
+- **Registry id:** `hover-card` · **Category:** UI Components / Overlay
+- **Files:** `src/components/ui/overlay/HoverCard/HoverCard.astro`, `src/components/ui/overlay/HoverCard/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `placement` | `'bottom' \| 'top'` | `'bottom'` |  |  |
+| `align` | `'start' \| 'end'` | `'start'` |  |  |
+| `openDelay` | `number` | `400` |  | Milliseconds the pointer rests before the card opens |
+| `closeDelay` | `number` | `250` |  | Milliseconds after the pointer leaves before the card closes |
+| `class` | `string` |  |  |  |
+
+**Slots:** `trigger`, `default`
+
+### Example
+
+```astro
+---
+import HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';
+---
+
+<p class="text-sm">Designed by{' '}
+  <HoverCard>
+    <a slot="trigger" href="/team/ana" class="font-medium underline decoration-border underline-offset-4 hover:decoration-current">Ana Ruiz</a>
+    <span class="block font-medium">Ana Ruiz</span>
+    <span class="text-foreground-muted block text-sm">Lead designer, 9 years at the studio.</span>
+  </HoverCard>
+</p>
+```
+
+### Use instead
+
+- Use Tooltip for a short label on an icon button, and Popover for content a visitor opens on purpose (it works on touch).
+- Its card is a `<span>`: give it phrasing content (span, strong, img), never a `<div>` or `<p>`, so it can sit inside a sentence.
+
+## ScrollArea
+
+A box that scrolls on its own with thin themed scrollbars, CSS-only edge fades where more content waits, and keyboard scrolling (a focusable, labelled region).
+
+- **Import:** `import ScrollArea from '@/components/ui/layout/ScrollArea/ScrollArea.astro';`
+- **Registry id:** `scroll-area` · **Category:** UI Components / Layout
+- **Files:** `src/components/ui/layout/ScrollArea/ScrollArea.astro`, `src/components/ui/layout/ScrollArea/scroll-area.variants.ts`, `src/components/ui/layout/ScrollArea/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `label` | `string` |  | yes | Names the region for screen readers |
+| `orientation` | `NonNullable<ScrollAreaVariants['orientation']>` | `'vertical'` |  |  |
+| `fade` | `boolean` | `true` |  | Fade the edges where there is more to scroll |
+| `class` | `string` |  |  |  |
+
+**Slots:** `default`
+
+### Variants
+
+CVA definitions from `scroll-area.variants.ts`.
+
+`scrollAreaVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `orientation` | `vertical`, `horizontal`, `both` | `vertical` |
+| `fade` | `true`, `false` | `true` |
+
+### Example
+
+```astro
+---
+import ScrollArea from '@/components/ui/layout/ScrollArea/ScrollArea.astro';
+---
+
+<ScrollArea label="Release notes" class="h-72">…</ScrollArea>
+```
+
+## AspectRatio
+
+Keeps a box at a fixed shape (16/9, 1, 4/3…) at any width; images and videos inside are cropped to cover, and the page does not jump as they load.
+
+- **Import:** `import AspectRatio from '@/components/ui/layout/AspectRatio/AspectRatio.astro';`
+- **Registry id:** `aspect-ratio` · **Category:** UI Components / Layout
+- **Files:** `src/components/ui/layout/AspectRatio/AspectRatio.astro`, `src/components/ui/layout/AspectRatio/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `ratio` | `string \| number` | `'16/9'` |  | Width over height, as "16/9" or a number such as 1.5 |
+| `class` | `string` |  |  |  |
+
+**Slots:** `default`
+
+### Example
+
+```astro
+---
+import AspectRatio from '@/components/ui/layout/AspectRatio/AspectRatio.astro';
+---
+
+<AspectRatio ratio="4/3"><img src="/photo.jpg" alt="The dining room" /></AspectRatio>
+```
+
+### Use instead
+
+- Use MediaSlot when the image may be missing and needs a placeholder.
+
+## Prose
+
+Long-form text from Markdown, MDX or a CMS rich-text field in the theme type (display headings, brand links, tinted inline code, dark mode), in three sizes.
+
+- **Import:** `import Prose from '@/components/ui/content/Prose/Prose.astro';`
+- **Registry id:** `prose` · **Category:** UI Components / Content
+- **Files:** `src/components/ui/content/Prose/Prose.astro`, `src/components/ui/content/Prose/prose.variants.ts`, `src/components/ui/content/Prose/index.ts`
+
+### Props
+
+| Prop | Type | Default | Required | Notes |
+|------|------|---------|----------|-------|
+| `as` | `'div' \| 'article' \| 'section'` | `'div'` |  |  |
+| `size` | `NonNullable<ProseVariants['size']>` | `'md'` |  |  |
+
+Also accepts: `HTMLAttributes<'div'>`.
+
+**Slots:** `default`
+
+### Variants
+
+CVA definitions from `prose.variants.ts`.
+
+`proseVariants`:
+
+| Variant | Options | Default |
+|---------|---------|---------|
+| `size` | `sm`, `md`, `lg` | `md` |
+
+### Example
+
+```astro
+---
+import Prose from '@/components/ui/content/Prose/Prose.astro';
+---
+
+<Prose><Content /></Prose>
+```

@@ -1,5 +1,7 @@
 ---
 import { cn } from '@/lib/cn';
+import Icon from '../../primitives/Icon/Icon.astro';
+import { getLocale, useTranslations } from '@/i18n';
 
 interface Props {
   code: string;
@@ -14,6 +16,7 @@ const {
   showLineNumbers = true,
   class: className,
 } = Astro.props;
+const t = useTranslations(getLocale(Astro));
 
 const lines = code.trim().split('\n');
 const codeId = `code-${Math.random().toString(36).slice(2, 9)}`;
@@ -37,32 +40,23 @@ const codeId = `code-${Math.random().toString(36).slice(2, 9)}`;
     </div>
     <button
       type="button"
-      class="copy-button flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium text-foreground-muted transition-colors hover:bg-secondary hover:text-foreground focus:outline-none"
+      class="copy-button flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium text-foreground-muted transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none"
       data-code-id={codeId}
-      aria-label="Copy code to clipboard"
+      aria-label={t('a11y.copyCode')}
+      data-copy-label={t('a11y.copy')}
+      data-copied-label={t('a11y.copied')}
     >
-      <svg class="copy-icon h-3 w-3" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-      </svg>
-      <svg class="check-icon hidden h-3 w-3 text-success" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-      <span class="copy-text">Copy</span>
+      <Icon name="copy" size="xs" class="copy-icon" />
+      <Icon name="check" size="xs" class="check-icon hidden text-success" />
+      <span class="copy-text">{t('a11y.copy')}</span>
     </button>
   </div>
 
   <!-- Code Area -->
   <div class="overflow-x-auto p-4 bg-card" tabindex="0">
+    {/* One line per row and nothing between the tags: inside <pre> every space shows, whatever compressHTML says. */}
     <pre id={codeId} class="flex flex-col leading-6">{lines.map((line, i) => (
-      <div class="table-row">
-        {showLineNumbers && (
-          <span class="table-cell select-none pr-4 text-right text-xs text-foreground-subtle w-8">
-            {i + 1}
-          </span>
-        )}
-        <span class="table-cell whitespace-pre text-foreground-secondary">{line || ' '}</span>
-      </div>
+      <div class="table-row">{showLineNumbers && <span class="table-cell select-none pr-4 text-right text-xs text-foreground-subtle w-8">{i + 1}</span>}<span class="table-cell whitespace-pre text-foreground-secondary">{line || ' '}</span></div>
     ))}</pre>
   </div>
 </div>
@@ -89,12 +83,12 @@ const codeId = `code-${Math.random().toString(36).slice(2, 9)}`;
           if (copyIcon && checkIcon && copyText) {
             copyIcon.classList.add('hidden');
             checkIcon.classList.remove('hidden');
-            copyText.textContent = 'Copied';
+            copyText.textContent = button.getAttribute('data-copied-label') ?? '';
 
             setTimeout(() => {
               copyIcon.classList.remove('hidden');
               checkIcon.classList.add('hidden');
-              copyText.textContent = 'Copy';
+              copyText.textContent = button.getAttribute('data-copy-label') ?? '';
             }, 2000);
           }
         } catch {

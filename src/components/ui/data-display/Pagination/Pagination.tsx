@@ -4,6 +4,7 @@
  */
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { paginationItemVariants } from './pagination.variants';
 
 interface PaginationProps extends HTMLAttributes<HTMLElement> {
@@ -17,7 +18,23 @@ interface PaginationProps extends HTMLAttributes<HTMLElement> {
   maxVisible?: number;
   /** Button size variant */
   size?: 'sm' | 'md' | 'lg';
+  /** Words for screen readers, for a site in another language */
+  labels?: Partial<PaginationLabels>;
 }
+
+interface PaginationLabels {
+  nav: string;
+  previous: string;
+  next: string;
+  more: string;
+}
+
+const defaultLabels: PaginationLabels = {
+  nav: 'Pagination',
+  previous: 'Previous page',
+  next: 'Next page',
+  more: 'More pages',
+};
 
 /**
  * Build the array of page numbers and ellipsis markers to render.
@@ -69,57 +86,33 @@ export function Pagination({
   onPageChange,
   maxVisible = 5,
   size = 'md',
+  labels: labelOverrides,
   className,
   ...attrs
 }: PaginationProps) {
+  const labels = { ...defaultLabels, ...labelOverrides };
   const pages = getPageRange(currentPage, totalPages, maxVisible);
   const hasPrev = currentPage > 1;
   const hasNext = currentPage < totalPages;
 
   return (
-    <nav className={cn('flex items-center gap-1', className)} aria-label="Pagination" {...attrs}>
+    <nav className={cn('flex items-center gap-1', className)} aria-label={labels.nav} {...attrs}>
       {/* Previous */}
       {hasPrev ? (
         <button
           type="button"
           className={cn(paginationItemVariants({ variant: 'default', size }))}
-          aria-label="Previous page"
+          aria-label={labels.previous}
           onClick={() => onPageChange(currentPage - 1)}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
       ) : (
         <span
           className={cn(paginationItemVariants({ variant: 'disabled', size }))}
           aria-disabled="true"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </span>
       )}
 
@@ -133,7 +126,7 @@ export function Pagination({
               'cursor-default hover:bg-transparent',
             )}
             role="separator"
-            aria-label="More pages"
+            aria-label={labels.more}
           >
             <span aria-hidden="true">...</span>
           </span>
@@ -162,43 +155,17 @@ export function Pagination({
         <button
           type="button"
           className={cn(paginationItemVariants({ variant: 'default', size }))}
-          aria-label="Next page"
+          aria-label={labels.next}
           onClick={() => onPageChange(currentPage + 1)}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9 18l6-6-6-6" />
-          </svg>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       ) : (
         <span
           className={cn(paginationItemVariants({ variant: 'disabled', size }))}
           aria-disabled="true"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9 18l6-6-6-6" />
-          </svg>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </span>
       )}
     </nav>

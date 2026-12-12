@@ -2,8 +2,12 @@
 /**
  * The people behind the site: a portrait, name, role, an optional line and
  * links (email, LinkedIn, a profile page). `photo` names a file in
- * src/assets/photos/ (MediaSlot); without one, a designed placeholder shows.
+ * src/assets/photos/ (MediaSlot); `image` takes an imported image or an
+ * address. With no picture for anyone, each person is a card with their
+ * initials, so a team page looks finished before its photos exist.
  */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import MediaSlot from '@/components/patterns/MediaSlot.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import { cn } from '@/lib/cn';
@@ -16,6 +20,8 @@ interface Person {
   bio?: string;
   /** Photo file name in src/assets/photos/, without the extension */
   photo?: string;
+  /** An imported image or an address, where the photo isn't in src/assets/photos/ */
+  image?: ImageMetadata | string;
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
 }
 
@@ -32,28 +38,46 @@ interface Props {
 }
 
 const { people, columns = 3, eyebrow, title, lead, tone = 'default', id, class: className } = Astro.props;
+const portraits = people.some((person) => person.photo || person.image);
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+const linkClass =
+  'text-foreground-muted hover:text-foreground hover:bg-secondary focus-visible:ring-ring grid size-9 place-items-center rounded-md focus-visible:ring-2 focus-visible:outline-none';
 ---
 
 <Band id={id} eyebrow={eyebrow} title={title} lead={lead} tone={tone} class={className}>
-  <ul class={cn('grid gap-x-6 gap-y-10 sm:grid-cols-2', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+  <ul class={cn('grid gap-6 sm:grid-cols-2', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3', portraits && 'gap-y-10')}>
     {
       people.map((person) => (
-        <li class="flex min-w-0 flex-col gap-4">
-          <MediaSlot photo={person.photo} alt={person.name} label={person.name} ratio="4/5" icon="user" class="rounded-[var(--theme-radius-xl)]" />
-          <div>
-            <h3 class="font-display text-foreground m-0 text-lg font-bold">{person.name}</h3>
-            <p class="text-primary m-0 text-sm font-medium">{person.role}</p>
-            {person.bio && <p class="text-foreground-secondary mt-2 mb-0 text-sm">{person.bio}</p>}
+        <li class={cn('flex min-w-0 flex-col', portraits ? 'gap-4' : 'border-border bg-card gap-5 rounded-[var(--theme-radius-xl)] border p-6')}>
+          {portraits ? (
+            typeof person.image === 'string' ? (
+              <img src={person.image} alt={person.name} loading="lazy" decoding="async" class="aspect-[4/5] w-full rounded-[var(--theme-radius-xl)] object-cover" />
+            ) : person.image ? (
+              <Image src={person.image} alt={person.name} widths={[400, 800]} sizes="(min-width: 1024px) 33vw, 100vw" class="aspect-[4/5] w-full rounded-[var(--theme-radius-xl)] object-cover" />
+            ) : (
+              <MediaSlot photo={person.photo} alt={person.name} label={person.name} ratio="4/5" icon="user" class="rounded-[var(--theme-radius-xl)]" />
+            )
+          ) : (
+            <span class="bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200 font-display grid size-14 place-items-center rounded-full text-lg font-semibold" aria-hidden="true">
+              {initials(person.name)}
+            </span>
+          )}
+          <div class="flex-1">
+            <h3 class="font-display text-foreground m-0 text-lg font-semibold tracking-tight">{person.name}</h3>
+            <p class="text-foreground-muted m-0 mt-0.5 text-sm">{person.role}</p>
+            {person.bio && <p class="text-foreground-secondary mt-3 mb-0 text-sm leading-relaxed">{person.bio}</p>}
           </div>
           {person.links && person.links.length > 0 && (
-            <ul class="flex gap-1">
+            <ul class={cn('flex gap-1', !portraits && 'border-border -mx-2 -mb-2 border-t pt-3')}>
               {person.links.map((link) => (
                 <li>
-                  <a
-                    href={link.href}
-                    class="text-foreground-muted hover:text-foreground hover:bg-secondary focus-visible:ring-ring grid size-9 place-items-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
-                    aria-label={`${link.label}: ${person.name}`}
-                  >
+                  <a href={link.href} class={linkClass} aria-label={`${link.label}: ${person.name}`}>
                     <Icon name={link.icon} size="sm" />
                   </a>
                 </li>

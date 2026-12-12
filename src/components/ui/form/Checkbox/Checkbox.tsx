@@ -1,5 +1,6 @@
 import { type InputHTMLAttributes, type ReactNode, type Ref, useId } from 'react';
 import { cn } from '@/lib/cn';
+import { Check } from 'lucide-react';
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'ref'> {
   ref?: Ref<HTMLInputElement>;
@@ -49,22 +50,16 @@ export function Checkbox({ ref, label, description, error, className, id, ...pro
             )}
           />
           {/* Checkmark icon */}
-          <svg
+          <Check
+            strokeWidth={3}
+            aria-hidden="true"
             className={cn(
               'absolute h-3 w-3 text-background',
               'opacity-0 scale-50',
               'transition-all duration-150 ease-out',
               'peer-checked:opacity-100 peer-checked:scale-100'
             )}
-            viewBox="0 0 12 12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2.5 6L5 8.5L9.5 3.5" />
-          </svg>
+          />
         </div>
 
         {/* Label and description */}

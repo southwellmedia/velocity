@@ -69,6 +69,19 @@ import Popover from '@/components/ui/overlay/Popover/Popover.astro';
 import Carousel from '@/components/ui/data-display/Carousel/Carousel.astro';
 import VideoEmbed from '@/components/ui/marketing/VideoEmbed/VideoEmbed.astro';
 import AnnouncementBar from '@/components/ui/marketing/AnnouncementBar/AnnouncementBar.astro';
+import Breadcrumb from '@/components/ui/navigation/Breadcrumb/Breadcrumb.astro';
+import NavigationMenu from '@/components/ui/navigation/NavigationMenu/NavigationMenu.astro';
+import Combobox from '@/components/ui/form/Combobox/Combobox.astro';
+import Slider from '@/components/ui/form/Slider/Slider.astro';
+import Toggle from '@/components/ui/form/Toggle/Toggle.astro';
+import ButtonGroup from '@/components/ui/form/ButtonGroup/ButtonGroup.astro';
+import InputGroup from '@/components/ui/form/InputGroup/InputGroup.astro';
+import CheckboxGroup from '@/components/ui/form/CheckboxGroup/CheckboxGroup.astro';
+import AlertDialog from '@/components/ui/overlay/AlertDialog/AlertDialog.astro';
+import HoverCard from '@/components/ui/overlay/HoverCard/HoverCard.astro';
+import ScrollArea from '@/components/ui/layout/ScrollArea/ScrollArea.astro';
+import AspectRatio from '@/components/ui/layout/AspectRatio/AspectRatio.astro';
+import Prose from '@/components/ui/content/Prose/Prose.astro';
 
 // LogoCloud demo: wordmarks drawn as SVG, so the demo ships no logo files
 const wordmark = (name: string) =>
@@ -87,6 +100,7 @@ const categories = [
   { id: 'data', label: 'Data Display', icon: 'layers' },
   { id: 'loading', label: 'Loading', icon: 'loader' },
   { id: 'toggles', label: 'Toggles', icon: 'toggle-left' },
+  { id: 'more', label: 'More', icon: 'blocks' },
   { id: 'patterns', label: 'Patterns', icon: 'layers' },
   { id: 'sections', label: 'Sections', icon: 'layout' },
 ];
@@ -2100,6 +2114,240 @@ const categories = [
           </div>
           <div class="showcase-content">
             <p class="text-foreground-secondary text-sm">Press <Kbd keys={['⌘', 'K']} /> to search, or <Kbd>Esc</Kbd> to close.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- More Components Section -->
+    <section id="more" class="scroll-mt-32">
+      <div class="flex items-start gap-5 mb-10">
+        <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
+          <Icon name="blocks" size="lg" />
+        </div>
+        <div>
+          <h2 class="font-display text-2xl font-bold text-foreground">More components</h2>
+          <p class="text-foreground-muted mt-1">Navigation, richer form controls, confirmations, previews and layout helpers.</p>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="component-showcase">
+          <div class="showcase-header">
+            <span class="showcase-label">Navigation menu</span>
+            <span class="showcase-hint">Panels on native popovers, hover with a mouse</span>
+          </div>
+          <div class="showcase-content">
+            <NavigationMenu
+              label="Demo"
+              items={[
+                {
+                  label: 'Services',
+                  columns: 2,
+                  items: [
+                    { label: 'Roofing', href: '#more', description: 'Repairs, inspections and new roofs', icon: 'house' },
+                    { label: 'Gutters', href: '#more', description: 'Cleaning, guards and replacements', icon: 'droplets' },
+                    { label: 'Siding', href: '#more', description: 'Vinyl, fibre cement and wood', icon: 'panels-top-left' },
+                    { label: 'Windows', href: '#more', description: 'Energy-efficient installs', icon: 'app-window' },
+                  ],
+                  footer: { label: 'All services', href: '#more' },
+                },
+                {
+                  label: 'Resources',
+                  items: [
+                    { label: 'Blog', href: '#more', icon: 'newspaper' },
+                    { label: 'Guides', href: '#more', icon: 'book-open' },
+                  ],
+                },
+                { label: 'About', href: '#more' },
+              ]}
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Breadcrumb</span>
+              <span class="showcase-hint">Chevron or slash, folds long trails</span>
+            </div>
+            <div class="showcase-content space-y-4">
+              <Breadcrumb items={[{ label: 'Home', href: '/', icon: 'house' }, { label: 'Services', href: '#more' }, { label: 'Roofing' }]} />
+              <Breadcrumb separator="slash" maxItems={3} items={[{ label: 'Docs', href: '#more' }, { label: 'Components', href: '#more' }, { label: 'Form', href: '#more' }, { label: 'Combobox' }]} />
+            </div>
+          </div>
+
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Hover card</span>
+              <span class="showcase-hint">Preview on hover or focus</span>
+            </div>
+            <div class="showcase-content">
+              <p class="text-foreground-secondary text-sm">
+                Designed by
+                <HoverCard>
+                  <a slot="trigger" href="#more" class="text-foreground font-medium underline underline-offset-4">Ana Ruiz</a>
+                  <span class="block font-medium text-foreground">Ana Ruiz</span>
+                  <span class="text-foreground-muted block">Lead designer, nine years at the studio.</span>
+                </HoverCard>
+                and the team.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Combobox</span>
+              <span class="showcase-hint">Type to narrow a long list</span>
+            </div>
+            <div class="showcase-content">
+              <Combobox
+                name="demo-country"
+                label="Country"
+                placeholder="Search countries"
+                hint="Arrow keys move, Enter picks, Escape closes."
+                options={[
+                  { value: 'au', label: 'Australia' },
+                  { value: 'br', label: 'Brazil' },
+                  { value: 'ca', label: 'Canada' },
+                  { value: 'de', label: 'Germany' },
+                  { value: 'fr', label: 'France' },
+                  { value: 'jp', label: 'Japan' },
+                  { value: 'mx', label: 'Mexico' },
+                  { value: 'gb', label: 'United Kingdom' },
+                  { value: 'us', label: 'United States' },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Slider</span>
+              <span class="showcase-hint">Native range input, value read aloud</span>
+            </div>
+            <div class="showcase-content space-y-6">
+              <Slider name="demo-budget" label="Budget" min={500} max={10000} step={500} value={2500} prefix="$" />
+              <Slider name="demo-radius" label="Search radius" size="sm" min={0} max={50} step={5} value={20} suffix=" km" marks={['0', '25', '50']} />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Input group</span>
+              <span class="showcase-hint">Text or a button attached</span>
+            </div>
+            <div class="showcase-content space-y-4">
+              <InputGroup name="demo-site" label="Website" prefix="https://" placeholder="example.com" />
+              <InputGroup name="demo-code" label="Discount code" leadingIcon="ticket" placeholder="SPRING25">
+                <Button slot="end" variant="secondary" size="sm">Apply</Button>
+              </InputGroup>
+            </div>
+          </div>
+
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Checkbox group</span>
+              <span class="showcase-hint">At least one, enforced by the browser</span>
+            </div>
+            <div class="showcase-content">
+              <CheckboxGroup
+                name="demo-services"
+                label="What do you need?"
+                required
+                columns={2}
+                value={['design']}
+                options={[
+                  { value: 'design', label: 'Design' },
+                  { value: 'build', label: 'Build', description: 'Astro and Tailwind' },
+                  { value: 'seo', label: 'SEO' },
+                  { value: 'care', label: 'Care plan' },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Toggle and button group</span>
+              <span class="showcase-hint">aria-pressed, joined bars</span>
+            </div>
+            <div class="showcase-content space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <Toggle label="Bold" icon="bold" iconOnly pressed />
+                <Toggle label="Italic" icon="italic" iconOnly />
+                <Toggle label="Underline" icon="underline" iconOnly />
+                <Toggle variant="outline" icon="clock">Open now</Toggle>
+              </div>
+              <ButtonGroup label="Pages">
+                <Button variant="outline" size="sm">Previous</Button>
+                <Button variant="outline" size="sm">1</Button>
+                <Button variant="outline" size="sm">2</Button>
+                <Button variant="outline" size="sm">Next</Button>
+              </ButtonGroup>
+            </div>
+          </div>
+
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Alert dialog</span>
+              <span class="showcase-hint">Its buttons or Escape close it; clicking outside does not</span>
+            </div>
+            <div class="showcase-content">
+              <Button variant="destructive" data-dialog-open="demo-alert-dialog">
+                <Icon name="trash-2" size="sm" />
+                Delete site
+              </Button>
+              <AlertDialog
+                id="demo-alert-dialog"
+                title="Delete this site?"
+                description="Its pages, posts and images are removed for good."
+                confirmLabel="Delete site"
+                cancelLabel="Keep it"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Scroll area</span>
+              <span class="showcase-hint">Themed scrollbar, edge fades</span>
+            </div>
+            <div class="showcase-content">
+              <ScrollArea label="Release notes" class="border-border h-48 border p-4">
+                <ol class="text-foreground-secondary space-y-3 text-sm">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <li><span class="text-foreground font-medium">2.{12 - i}.0</span> Smaller pages, sharper components and new sections.</li>
+                  ))}
+                </ol>
+              </ScrollArea>
+            </div>
+          </div>
+
+          <div class="component-showcase">
+            <div class="showcase-header">
+              <span class="showcase-label">Aspect ratio and prose</span>
+              <span class="showcase-hint">Fixed shapes, long-form text</span>
+            </div>
+            <div class="showcase-content space-y-4">
+              <AspectRatio ratio="21/9" class="rounded-lg">
+                <div class="from-brand-500/20 to-brand-500/5 flex items-center justify-center bg-gradient-to-br">
+                  <span class="text-foreground-muted text-sm">21 / 9</span>
+                </div>
+              </AspectRatio>
+              <Prose size="sm">
+                <h3>Prose</h3>
+                <p>Markdown and rich text in the theme's type, with <a href="#more">brand links</a> and <code>inline code</code>.</p>
+              </Prose>
+            </div>
           </div>
         </div>
       </div>

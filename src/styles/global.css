@@ -68,6 +68,19 @@
   --color-card: var(--card);
   --color-card-border: var(--card-border);
 
+  /* shadcn/ui names, so components and themes written for shadcn compile and
+     look right here. A theme may set any of these; otherwise they follow ours. */
+  --color-card-foreground: var(--card-foreground, var(--foreground));
+  --color-popover: var(--popover, var(--background-elevated, var(--card)));
+  --color-popover-foreground: var(--popover-foreground, var(--foreground));
+  --color-accent-foreground: var(--accent-foreground, var(--brand-ink, var(--gray-0)));
+  --color-input: var(--input, var(--input-border));
+  --color-chart-1: var(--chart-1, var(--brand-500));
+  --color-chart-2: var(--chart-2, var(--foreground-muted));
+  --color-chart-3: var(--chart-3, var(--success));
+  --color-chart-4: var(--chart-4, var(--warning));
+  --color-chart-5: var(--chart-5, var(--brand-300));
+
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
 
@@ -710,6 +723,64 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------
+   ScrollArea edge fades: a mask whose edges grow with the box's own scroll
+   position (a scroll-driven animation, so no script). Where that isn't
+   supported, or the box doesn't overflow, the mask is fully opaque.
+   ------------------------------------------------------------------------- */
+@property --velocity-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --velocity-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes velocity-scroll-fade {
+  from {
+    --velocity-fade-start: 0px;
+    --velocity-fade-end: 1.5rem;
+  }
+  10% {
+    --velocity-fade-start: 1.5rem;
+  }
+  90% {
+    --velocity-fade-end: 1.5rem;
+  }
+  to {
+    --velocity-fade-start: 1.5rem;
+    --velocity-fade-end: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .velocity-scroll-fade-y {
+      animation: velocity-scroll-fade linear both;
+      animation-timeline: scroll(self block);
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--velocity-fade-start),
+        #000 calc(100% - var(--velocity-fade-end)),
+        transparent 100%
+      );
+    }
+    .velocity-scroll-fade-x {
+      animation: velocity-scroll-fade linear both;
+      animation-timeline: scroll(self inline);
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--velocity-fade-start),
+        #000 calc(100% - var(--velocity-fade-end)),
+        transparent 100%
+      );
     }
   }
 }

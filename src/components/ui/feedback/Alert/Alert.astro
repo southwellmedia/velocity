@@ -5,6 +5,7 @@
  */
 import type { HTMLAttributes } from 'astro/types';
 import { cn } from '@/lib/cn';
+import { getLocale, useTranslations } from '@/i18n';
 import Icon from '../../primitives/Icon/Icon.astro';
 import { alertVariants, alertIconColors, alertAccentColors } from './alert.variants';
 
@@ -15,6 +16,7 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const { variant = 'info', title, dismissible = false, class: className, ...attrs } = Astro.props;
+const t = useTranslations(getLocale(Astro));
 
 const icons: Record<string, 'info' | 'check-circle' | 'alert-triangle' | 'x-circle'> = {
   info: 'info',
@@ -55,7 +57,7 @@ const icons: Record<string, 'info' | 'check-circle' | 'alert-triangle' | 'x-circ
     <button
       type="button"
       class="shrink-0 p-1 -mr-1 -mt-1 rounded-md text-foreground-muted hover:text-foreground hover:bg-secondary transition-colors"
-      aria-label="Dismiss"
+      aria-label={t('a11y.dismiss')}
       data-dismiss-alert
     >
       <Icon name="x" class="w-4 h-4" />

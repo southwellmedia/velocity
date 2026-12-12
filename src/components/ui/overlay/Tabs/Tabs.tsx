@@ -28,6 +28,8 @@ interface TabsProps {
   onChange?: (id: string) => void;
   /** Additional CSS classes */
   className?: string;
+  /** Accessible name of the tab list */
+  label?: string;
   /** Tab panel content - use data-tab-content="id" attribute on children */
   children: ReactNode;
 }
@@ -50,6 +52,7 @@ export function Tabs({
   value,
   onChange,
   className,
+  label = 'Tabs',
   children,
 }: TabsProps) {
   const generatedId = useId();
@@ -134,7 +137,7 @@ export function Tabs({
         ref={tablistRef}
         className="flex border-b border-border"
         role="tablist"
-        aria-label="Tabs"
+        aria-label={label}
       >
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeTabId;
