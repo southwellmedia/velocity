@@ -108,10 +108,14 @@ const id = `hover-card-${Math.random().toString(36).slice(2, 9)}`;
       touched = event.pointerType === 'touch';
       if (touched) touchedOpen = panel.matches(':popover-open');
     });
+    trigger.addEventListener('pointercancel', () => {
+      touched = false;
+    });
     trigger.addEventListener('click', (event) => {
       const touch = touched;
       touched = false;
-      if (!touch || touchedOpen) return;
+      // A click from the keyboard (detail 0) always follows the link.
+      if (!touch || touchedOpen || event.detail === 0) return;
       event.preventDefault();
       window.clearTimeout(timer);
       open();
