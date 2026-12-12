@@ -117,3 +117,21 @@ describe('Velocity UI registry', () => {
     expect(css).toContain('--font-manrope: system-ui;');
   });
 });
+
+describe('docs meta', () => {
+  type Meta = { group: string; react: boolean; props: { name: string }[]; types: unknown[]; tips: string[] };
+  it('gives every component its group, props and tips', () => {
+    const button = (items as (Item & { meta?: Meta })[]).find((i) => i.name === 'button');
+    expect(button?.meta?.group).toBe('form');
+    expect(button?.meta?.react).toBe(true);
+    expect(button?.meta?.props.map((p) => p.name)).toContain('variant');
+    expect(button?.meta?.tips.length).toBeGreaterThan(0);
+  });
+
+  it('keeps only the group in the index', () => {
+    const listed = (registryIndex(root, origin).items as { name: string; meta?: Record<string, unknown> }[]).find(
+      (i) => i.name === 'button',
+    );
+    expect(listed?.meta).toEqual({ group: 'form', react: true });
+  });
+});

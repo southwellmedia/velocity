@@ -16,6 +16,7 @@
  * built-in strings (en, es, fr).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { extractProps, primaryFile } from './generate-components-ref.mjs';
 import { join } from 'node:path';
 
 export const REGISTRY_NAME = 'velocity';
@@ -324,6 +325,24 @@ export function componentItem(
     registryDependencies: [`${base}init.json`, ...[...uses].map((d) => `${base}${d}.json`)],
     files,
     ...(docs ? { docs } : {}),
+    meta: docsMeta(root, component),
+  };
+}
+
+/**
+ * What a docs site shows beside the code (ui.deployvelocity.com reads it from
+ * here, so it needs nothing but the registry): the group, the props and their
+ * types, and the registry's "use instead" notes as tips.
+ */
+function docsMeta(root, component) {
+  const primary = primaryFile(component);
+  const props = primary ? extractProps(root, primary, component.name) : undefined;
+  return {
+    group: component.category === 'ui' ? (component.subcategory ?? 'primitives') : component.category,
+    react: component.files.some((f) => f.endsWith('.tsx')),
+    props: props?.members ?? [],
+    types: props?.types ?? [],
+    tips: component.useInstead ?? [],
   };
 }
 
@@ -342,6 +361,7 @@ export function registryIndex(root, origin) {
     };
     delete listed.$schema;
     delete listed.docs;
+    if (item.meta) listed.meta = { group: item.meta.group, react: item.meta.react };
     return listed;
   });
   return { $schema: REGISTRY_SCHEMA, name: REGISTRY_NAME, homepage: REGISTRY_HOMEPAGE, items };
