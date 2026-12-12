@@ -1,0 +1,19 @@
+---
+/**
+ * A field bots fill in and people never see. Put it inside a form, and drop any
+ * submission that has it filled (Velocity's actions check `honeypot`).
+ *
+ *   <Honeypot />                  → name="honeypot"
+ *   <Honeypot name="website" />   → for a handler that checks another name
+ */
+interface Props {
+  /** The field's name, as the form's handler checks it */
+  name?: string;
+}
+
+const { name = 'honeypot' } = Astro.props;
+---
+
+<div class="hidden" aria-hidden="true">
+  <input type="text" name={name} tabindex="-1" autocomplete="off" />
+</div>

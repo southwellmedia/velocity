@@ -1,0 +1,24 @@
+---
+/**
+ * The place a script writes one field's error, under a field that has no error
+ * line of its own. It starts empty and hidden; the script finds it by
+ * `data-error-for`, sets its text and shows it.
+ *
+ *   <Input label="Email" name="email" type="email" required />
+ *   <FieldError for="email" />
+ *
+ *   const slot = form.querySelector(`[data-error-for="email"]`);
+ *   slot.textContent = message; slot.hidden = false;
+ */
+import { cn } from '@/lib/cn';
+
+interface Props {
+  /** The field's name */
+  for: string;
+  class?: string;
+}
+
+const { for: field, class: className } = Astro.props;
+---
+
+<p class={cn('text-destructive mt-1.5 text-sm font-medium', className)} data-error-for={field} role="alert" hidden></p>
