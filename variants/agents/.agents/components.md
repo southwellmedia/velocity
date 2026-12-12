@@ -3528,6 +3528,7 @@ Light/dark switch that follows the site default until pressed, remembers the cho
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
 | `class` | `string` |  |  |  |
+| `id` | `string` |  |  | An id for the button, such as one a test looks it up by. |
 
 ### Example
 
