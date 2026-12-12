@@ -3077,7 +3077,6 @@ Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `items` | `Feature[] \| object[]` |  | yes | The features; any objects when a function draws each tile |
 | `columns` | `2 \| 3 \| 4` | `3` |  |  |
 | `variant` | `'plain' \| 'card'` | `'plain'` |  |  |
 | `eyebrow` | `string` |  |  |  |
@@ -3091,6 +3090,8 @@ Features in a 2, 3 or 4 column grid: icon, title and a line or two each, open or
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
+Also accepts: `({ items: Feature[]; children?: never } \| { items: T[]; children: (feature: T, index: number) => unknown })`.
+
 Types:
 
 ```ts
@@ -3101,6 +3102,24 @@ interface Feature {
   icon?: string;
   /** Makes the title a link */
   href?: string;
+}
+interface Base {
+  columns?: 2 | 3 | 4;
+  variant?: 'plain' | 'card';
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the grid, without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
 }
 ```
 
@@ -3193,7 +3212,6 @@ Plans side by side: name, price, description, included features and a button, wi
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `plans` | `Plan[] \| object[]` |  | yes | The plans; any objects when a function draws each card |
 | `note` | `string` |  |  | A line under the plans, e.g. taxes or a trial |
 | `eyebrow` | `string` |  |  |  |
 | `title` | `string` |  |  |  |
@@ -3205,6 +3223,8 @@ Plans side by side: name, price, description, included features and a button, wi
 | `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the grid, such as data-reveal-group |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ plans: Plan[]; children?: never } \| { plans: T[]; children: (plan: T, index: number) => unknown })`.
 
 Types:
 
@@ -3219,6 +3239,24 @@ interface Plan {
   cta: { label: string; href: string };
   highlighted?: boolean;
   badge?: string;
+}
+interface Base {
+  /** A line under the plans, e.g. taxes or a trial */
+  note?: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the plans (and the note), without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
 }
 ```
 
@@ -3256,7 +3294,6 @@ A row of customer or partner logos under a short label, muted until hovered; imp
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `logos` | `Logo[] \| object[]` |  | yes | The logos; any objects when a function draws each one |
 | `label` | `string` |  |  | A short line above the logos, e.g. "Trusted by teams at" |
 | `tone` | `BandTone` | `'default'` |  |  |
 | `color` | `boolean` | `false` |  | Show logos in full colour instead of muted grey |
@@ -3267,6 +3304,8 @@ A row of customer or partner logos under a short label, muted until hovered; imp
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
+Also accepts: `({ logos: Logo[]; children?: never } \| { logos: T[]; children: (logo: T, index: number) => unknown })`.
+
 Types:
 
 ```ts
@@ -3274,6 +3313,23 @@ interface Logo {
   name: string;
   src: ImageMetadata | string;
   href?: string;
+}
+interface Base {
+  /** A short line above the logos, e.g. "Trusted by teams at" */
+  label?: string;
+  tone?: BandTone;
+  /** Show logos in full colour instead of muted grey */
+  color?: boolean;
+  /** Render only the label and the row, without a band */
+  bare?: boolean;
+  /** Replaces the row's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the row */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
 }
 ```
 
@@ -3427,7 +3483,6 @@ Dated events down a line (history, milestones): date, title and an optional line
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `items` | `Event[] \| object[]` |  | yes | The events; any objects when a function draws each entry |
 | `eyebrow` | `string` |  |  |  |
 | `title` | `string` |  |  |  |
 | `lead` | `string` |  |  |  |
@@ -3440,6 +3495,8 @@ Dated events down a line (history, milestones): date, title and an optional line
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
 
+Also accepts: `({ items: Event[]; children?: never } \| { items: T[]; children: (event: T, index: number) => unknown })`.
+
 Types:
 
 ```ts
@@ -3447,6 +3504,24 @@ interface Event {
   date: string;
   title: string;
   body?: string;
+}
+interface Base {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the timeline, without a band */
+  bare?: boolean;
+  /** Draw the line and a dot for each item */
+  marker?: boolean;
+  /** Replaces the list's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes */
+  itemClass?: string;
+  /** Extra attributes for the list, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
 }
 ```
 
@@ -3484,7 +3559,6 @@ People in a grid: portrait (MediaSlot or placeholder), name, role, an optional l
 
 | Prop | Type | Default | Required | Notes |
 |------|------|---------|----------|-------|
-| `people` | `Person[] \| object[]` |  | yes | The people; any objects when a function draws each card |
 | `columns` | `3 \| 4` | `3` |  | Portraits per row from lg up |
 | `eyebrow` | `string` |  |  |  |
 | `title` | `string` |  |  |  |
@@ -3496,6 +3570,8 @@ People in a grid: portrait (MediaSlot or placeholder), name, role, an optional l
 | `listAttrs` | `Record<string, string \| boolean>` |  |  | Extra attributes for the grid, such as data-reveal-group |
 | `id` | `string` |  |  |  |
 | `class` | `string` |  |  |  |
+
+Also accepts: `({ people: Person[]; children?: never } \| { people: T[]; children: (person: T, index: number) => unknown })`.
 
 Types:
 
@@ -3509,6 +3585,24 @@ interface Person {
   /** An imported image or an address, where the photo isn't in src/assets/photos/ */
   image?: ImageMetadata | string;
   links?: { label: string; href: string; /** A Lucide icon name */ icon: string }[];
+}
+interface Base {
+  /** Portraits per row from lg up */
+  columns?: 3 | 4;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  tone?: BandTone;
+  /** Render only the grid, without a band */
+  bare?: boolean;
+  /** Replaces the grid's own classes */
+  listClass?: string;
+  /** Replaces each item's own classes, when a function draws the cards */
+  itemClass?: string;
+  /** Extra attributes for the grid, such as data-reveal-group */
+  listAttrs?: Record<string, string | boolean>;
+  id?: string;
+  class?: string;
 }
 ```
 

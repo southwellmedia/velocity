@@ -129,8 +129,13 @@ export function extractProps(root, file, name) {
   const decl = findType(sf, file.endsWith('.astro') ? ['Props'] : [`${name}Props`, 'Props']);
   if (!decl) return undefined;
   const defaults = collectDefaults(sf);
-  const members = membersOf(sf, decl).map((m) => ({ ...m, default: defaults.get(m.name) }));
-  return { members, extends: heritageOf(sf, decl), types: referencedTypes(sf, decl) };
+  // `type Props<T> = Base & (… | …)`: the rows come from the local Base, the rest is listed after them
+  const parts = ts.isTypeAliasDeclaration(decl) && ts.isIntersectionTypeNode(decl.type) ? decl.type.types : undefined;
+  const local = (part) => ts.isTypeReferenceNode(part) && findType(sf, [part.typeName.getText(sf)]);
+  const rows = parts ? parts.filter(local).flatMap((part) => membersOf(sf, local(part))) : membersOf(sf, decl);
+  const members = rows.map((m) => ({ ...m, default: defaults.get(m.name) }));
+  const extended = parts ? parts.filter((part) => !local(part)).map((part) => oneLine(part.getText(sf))) : heritageOf(sf, decl);
+  return { members, extends: extended, types: referencedTypes(sf, decl) };
 }
 
 /** Local interfaces and type aliases the props refer to, directly or through each other. */
