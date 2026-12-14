@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-7.4-bc52ee?logo=astro&logoColor=white" alt="Astro" /></a>
+  <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-7.5-bc52ee?logo=astro&logoColor=white" alt="Astro" /></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind-4.3-38bdf8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e" alt="License" /></a>
@@ -77,22 +77,38 @@ Every project created with `create-velocity-astro` includes instructions for AI 
 |------|---------|------------|
 | `AGENTS.md` | Your project's rules, plus a pointer to Velocity's | Left alone |
 | `.agents/velocity.md` | Velocity's stack, commands, rules and file ownership | Replaced |
-| `.agents/skills/`, `.claude/skills/` | `velocity-add-page` and `velocity-add-component` skills | Velocity's are replaced, yours stay |
+| `.agents/skills/`, `.claude/skills/` | Seven skills: `velocity-start-site`, `velocity-add-page`, `velocity-add-component`, `velocity-add-content`, `velocity-add-locale`, `velocity-rebrand` and `velocity-connect-forms` | Velocity's are replaced, yours stay |
 
-Ask your agent to add a page or component, and it can follow the same steps Velocity's own code does. See the [AI agents guide](https://docs.deployvelocity.com/getting-started/ai-agents/).
+Ask your agent to set up the site for a business, add a page, a component, a post or a language, rebrand it or connect the forms, and it can follow the same steps Velocity's own code does. See the [AI agents guide](https://docs.deployvelocity.com/getting-started/ai-agents/).
 
 The `AGENTS.md` in this repo is for contributors to Velocity itself.
 
 ## Velocity UI: components for any Astro site
 
-The components also install on their own, into any Astro + Tailwind CSS v4 project, with the shadcn CLI. The demo site serves them as a registry at `/r/`:
+The components also install on their own, into any Astro + Tailwind CSS v4 project, as source you own. Docs, live previews and every component are at [deployvelocity.com/ui](https://deployvelocity.com/ui/):
 
 ```bash
-npx shadcn@latest add https://demo.deployvelocity.com/r/init.json      # tokens, themes, styles, utilities
-npx shadcn@latest add https://demo.deployvelocity.com/r/combobox.json  # any component, with what it uses
+npx @velocity-astro/ui init           # tokens, themes, styles and utilities, plus the @/ alias
+npx @velocity-astro/ui add combobox   # any component, with what it uses
 ```
 
-Then import `src/styles/velocity-ui.css` once, in your layout, in place of your own Tailwind entry. Your project needs a `components.json` (`npx shadcn@latest init` makes one), the `@/*` alias for `src/*` in `tsconfig.json`, and `@astrojs/react` for the components that come with a React version. Components that read a Velocity project's own config (header, footer, forms wired to Actions) aren't in the registry. The full list is at [/r/registry.json](https://demo.deployvelocity.com/r/registry.json); it's built from `component-registry.json` by `scripts/ui-registry.mjs`.
+Then import `src/styles/velocity-ui.css` once, in your layout. Components that read a Velocity project's own config (header, footer, forms wired to Actions) aren't offered there. The registry the command reads is built from `component-registry.json` by `scripts/ui-registry.mjs` and served by the demo at [/r/registry.json](https://demo.deployvelocity.com/r/registry.json).
+
+[Velocity UI Pro](https://deployvelocity.com/ui/pro/) adds paid blocks (heroes, sign-in screens, booking and quote flows, pricing, testimonials, shader backdrops) that install the same way with a license key: `npx @velocity-astro/ui login <key>`, then `npx @velocity-astro/ui add pro/<name>`.
+
+## Velocity CMS (optional)
+
+Velocity doesn't include a CMS, and doesn't need one. When a client should edit the site, [Velocity CMS](https://github.com/Velocity-Astro/velocity-cms), our open source CMS for Astro, adds a visual editor at `/admin`, pages built from sections, forms and a CRM:
+
+```bash
+npx velocity-cms init you@example.com "Your Name"
+```
+
+[Try it on a demo](https://deployvelocity.com/cms/demo/), or read the [CMS docs](https://docs.deployvelocity.com/cms/).
+
+## Velocity Premium
+
+[Premium templates](https://deployvelocity.com/premium) are complete Velocity sites for a kind of business (real estate, restaurant, law firm and more). Each comes as a static site or already wired to Velocity CMS, your choice, and Premium lifetime access includes Velocity UI Pro.
 
 ## Commands
 
@@ -211,7 +227,7 @@ Force a target with `DEPLOY_TARGET=node|vercel|netlify|cloudflare`. With the Nod
 
 **Build once, run anywhere:** the build holds no paths of the machine that made it (Astro 7.5), so you can build in CI, copy `dist/` to a server with `node_modules/` beside it, and start it there with `node dist/server/entry.mjs`. A cached `dist/` can also be reused when the CI checkout moves. The server doesn't read `.env` by itself: set `CONTACT_FORM_ENDPOINT`, `NEWSLETTER_ENDPOINT` and `NEWSLETTER_API_KEY` in its environment, or copy `.env` too and start it with `node --env-file=.env dist/server/entry.mjs`.
 
-**Cloudflare Workers:** `pnpm add @astrojs/cloudflare` and `pnpm add -D wrangler`, name the Worker in `wrangler.toml`, then `DEPLOY_TARGET=cloudflare pnpm build` and `pnpm wrangler deploy`. Pages are built in Node and served as static files; only the form Actions run as a Worker.
+**Cloudflare Workers:** `pnpm add @astrojs/cloudflare` and `pnpm add -D wrangler`, name the Worker in `wrangler.toml`, then `DEPLOY_TARGET=cloudflare pnpm build` and `pnpm wrangler deploy`. Pages are built in Node and served as static files; only the form Actions run as a Worker. A site with Velocity CMS deploys to Workers with one command instead: `npx velocity-cms deploy cloudflare`.
 
 To add caching to an on-demand route, use `Astro.cache.set({ maxAge: 300, swr: 60, tags: ['products'] })` or add a pattern to `routeRules` in `astro.config.mjs`.
 
@@ -259,6 +275,6 @@ MIT — see [LICENSE](LICENSE) for details.
 
 ---
 
-**Links**: [Docs](https://docs.deployvelocity.com) | [CLI](https://github.com/southwellmedia/create-velocity-astro) | [Astro](https://docs.astro.build) | [Tailwind v4](https://tailwindcss.com/docs)
+**Links**: [Docs](https://docs.deployvelocity.com) | [CLI](https://github.com/southwellmedia/create-velocity-astro) | [Velocity UI](https://deployvelocity.com/ui/) | [Velocity CMS](https://deployvelocity.com/cms) | [Astro](https://docs.astro.build) | [Tailwind v4](https://tailwindcss.com/docs)
 
 **Built by [Southwell Media](https://southwellmedia.com)**
