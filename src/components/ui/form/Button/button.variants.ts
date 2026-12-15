@@ -4,7 +4,7 @@ export const buttonVariants = cva(
   [
     'group/button inline-flex items-center justify-center gap-2',
     'font-[number:var(--theme-button-weight,500)] rounded-[var(--theme-radius-button,var(--theme-radius-md))]',
-    'transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out',
+    'transition-[background-color,border-color,color,box-shadow,transform,scale,translate] duration-150 ease-out',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
     'disabled:pointer-events-none disabled:opacity-50',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0',
