@@ -123,6 +123,7 @@ Button or button-styled link with variants (brand, primary, secondary, outline, 
 | `fullWidth` | `boolean` | `false` |  |  |
 | `href` | `string` |  |  |  |
 | `target` | `string` |  |  |  |
+| `rel` | `string` |  |  | A link's rel, such as nofollow. A link to another site also gets noopener noreferrer. |
 | `icon` | `boolean` | `false` |  |  |
 | `leadingIcon` | `string` |  |  | Icon name shown before the label |
 | `trailingIcon` | `string` |  |  | Icon name shown after the label |
