@@ -1,5 +1,5 @@
 {
-  "version": "2.11.0",
+  "version": "2.12.0",
   "minCliVersion": "2.0.0",
   "files": {
     "safe": [
@@ -598,6 +598,12 @@
       "toVersion": "2.11.0",
       "title": "Velocity UI: sections take your own cards, Honeypot, FieldError, AccordionItem, Sheet and Dialog skins",
       "description": "Nothing needs doing. New props only; existing pages render as before."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.12.0",
+      "title": "The weight of the deployvelocity.com buttons, and rel",
+      "description": "Button.astro, Button.tsx's variants and index.ts are replaced. Outline buttons now have a card background instead of a transparent one; nothing needs doing."
     }
   ],
   "scaffold": {
