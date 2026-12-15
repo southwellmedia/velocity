@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'astro/types';
 import { cn } from '@/lib/cn';
 import { isExternalUrl } from '@/lib/utils';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
-import { buttonUnstyled, buttonVariants } from './button.variants';
+import { buttonUnstyled, buttonVariants, trailingIconClass } from './button.variants';
 
 interface Props extends HTMLAttributes<'button'> {
   variant?: 'brand' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'destructive';
@@ -18,6 +18,8 @@ interface Props extends HTMLAttributes<'button'> {
   fullWidth?: boolean;
   href?: string;
   target?: string;
+  /** A link's rel, such as nofollow. A link to another site also gets noopener noreferrer. */
+  rel?: string;
   icon?: boolean;
   /** Icon name shown before the label */
   leadingIcon?: string;
@@ -33,6 +35,7 @@ const {
   fullWidth = false,
   href,
   target,
+  rel,
   icon = false,
   leadingIcon,
   trailingIcon,
@@ -44,7 +47,7 @@ const {
 // Auto-detect external URLs and apply appropriate attributes
 const isExternal = href ? isExternalUrl(href) : false;
 const linkTarget = target ?? (isExternal ? '_blank' : undefined);
-const linkRel = isExternal ? 'noopener noreferrer' : undefined;
+const linkRel = [rel, isExternal && 'noopener noreferrer'].filter(Boolean).join(' ') || undefined;
 
 const Element = href ? 'a' : 'button';
 const isDisabled = disabled || loading;
@@ -88,5 +91,5 @@ const classes = cn(
   }
   {leadingIcon && <Icon name={leadingIcon} size="sm" />}
   <slot />
-  {trailingIcon && <Icon name={trailingIcon} size="sm" />}
+  {trailingIcon && <Icon name={trailingIcon} size="sm" class={trailingIconClass(trailingIcon)} />}
 </Element>
