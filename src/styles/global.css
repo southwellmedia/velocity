@@ -1044,17 +1044,22 @@
     background-color: var(--gray-900);
     border-radius: 0.375rem;
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
-    white-space: nowrap;
+    /* One line while it fits; never wider than a phone's screen. */
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 2rem));
     pointer-events: none;
 
-    /* Hidden by default */
+    /* Hidden by default, and out of the layout while hidden, so a tooltip near
+       the edge of a phone's screen never makes the page scroll sideways. */
+    display: none;
     opacity: 0;
     visibility: hidden;
     transform: scale(0.96);
     transition:
       opacity var(--transition-fast) var(--ease-out),
       transform var(--transition-fast) var(--ease-out),
-      visibility var(--transition-fast) var(--ease-out);
+      visibility var(--transition-fast) var(--ease-out),
+      display var(--transition-fast) var(--ease-out) allow-discrete;
   }
 
   .dark .tooltip-bubble {
@@ -1112,7 +1117,15 @@
 
   /* Visible state */
   .tooltip-bubble.visible {
+    display: block;
     opacity: 1;
     visibility: visible;
+  }
+
+  /* Where it starts from as it appears, now that it comes from display: none. */
+  @starting-style {
+    .tooltip-bubble.visible {
+      opacity: 0;
+    }
   }
 }

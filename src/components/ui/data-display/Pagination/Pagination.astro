@@ -77,6 +77,13 @@ function getPageRange(current: number, total: number, max: number): (number | '.
 }
 
 const pages = getPageRange(currentPage, totalPages, maxVisible);
+// A phone shows a shorter run (first, last, the current page and its neighbours), so the row fits.
+const phonePages = getPageRange(currentPage, totalPages, Math.min(maxVisible, 3));
+const sameOnPhone = phonePages.length === pages.length && phonePages.every((p, i) => p === pages[i]);
+const runs = sameOnPhone ? [{ list: pages, class: 'contents' }] : [
+  { list: phonePages, class: 'contents sm:hidden' },
+  { list: pages, class: 'hidden sm:contents' },
+];
 const prevUrl = currentPage > 1 ? `${baseUrl}${currentPage - 1}` : undefined;
 const nextUrl = currentPage < totalPages ? `${baseUrl}${currentPage + 1}` : undefined;
 ---
@@ -98,27 +105,31 @@ const nextUrl = currentPage < totalPages ? `${baseUrl}${currentPage + 1}` : unde
   )}
 
   {/* Page Numbers */}
-  {pages.map((page) =>
-    page === '...' ? (
-      <span class={cn(paginationItemVariants({ variant: 'default', size }), 'cursor-default hover:bg-transparent')} role="separator" aria-label={t('a11y.morePages')}>
-        <span aria-hidden="true">...</span>
-      </span>
-    ) : page === currentPage ? (
-      <span
-        class={cn(paginationItemVariants({ variant: 'active', size }))}
-        aria-current="page"
-      >
-        {page}
-      </span>
-    ) : (
-      <a
-        href={`${baseUrl}${page}`}
-        class={cn(paginationItemVariants({ variant: 'default', size }))}
-      >
-        {page}
-      </a>
-    )
-  )}
+  {runs.map((run) => (
+    <span class={run.class}>
+      {run.list.map((page) =>
+        page === '...' ? (
+          <span class={cn(paginationItemVariants({ variant: 'default', size }), 'cursor-default hover:bg-transparent')} role="separator" aria-label={t('a11y.morePages')}>
+            <span aria-hidden="true">...</span>
+          </span>
+        ) : page === currentPage ? (
+          <span
+            class={cn(paginationItemVariants({ variant: 'active', size }))}
+            aria-current="page"
+          >
+            {page}
+          </span>
+        ) : (
+          <a
+            href={`${baseUrl}${page}`}
+            class={cn(paginationItemVariants({ variant: 'default', size }))}
+          >
+            {page}
+          </a>
+        )
+      )}
+    </span>
+  ))}
 
   {/* Next */}
   {nextUrl ? (
