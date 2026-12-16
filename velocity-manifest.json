@@ -1,5 +1,5 @@
 {
-  "version": "2.12.0",
+  "version": "2.12.1",
   "minCliVersion": "2.0.0",
   "files": {
     "safe": [
@@ -604,6 +604,12 @@
       "toVersion": "2.12.0",
       "title": "The weight of the deployvelocity.com buttons, and rel",
       "description": "Button.astro, Button.tsx's variants and index.ts are replaced. Outline buttons now have a card background instead of a transparent one; nothing needs doing."
+    },
+    {
+      "fromVersion": "1.0.0",
+      "toVersion": "2.12.1",
+      "title": "Components fit a phone: Carousel, Pagination, Tooltip, NpmCopyButton, AvatarGroup",
+      "description": "Nothing needs doing."
     }
   ],
   "scaffold": {
