@@ -41,6 +41,19 @@ const { content, position = 'top', delay = 200, class: className, ...attrs } = A
 
       const tooltip = wrapper.querySelector<HTMLElement>('[data-tooltip-content]');
       const delay = parseInt(wrapper.getAttribute('data-tooltip-delay') || '200', 10);
+      const side = wrapper.dataset.tooltipPosition ?? 'top';
+      const opposite: Record<string, string> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+      // Shown on its side unless that runs off the screen (a "right" tooltip by a
+      // phone's edge): then on the other side, if that one fits.
+      function open() {
+        if (!tooltip) return;
+        wrapper.dataset.tooltipPosition = side;
+        tooltip.classList.add('visible');
+        const out = (r: DOMRect) => r.left < 0 || r.top < 0 || r.right > document.documentElement.clientWidth || r.bottom > window.innerHeight;
+        if (!out(tooltip.getBoundingClientRect())) return;
+        wrapper.dataset.tooltipPosition = opposite[side] ?? side;
+        if (out(tooltip.getBoundingClientRect())) wrapper.dataset.tooltipPosition = side;
+      }
       let timeout: ReturnType<typeof setTimeout>;
       let touchTimer: ReturnType<typeof setTimeout>;
       let touching = false;
@@ -50,7 +63,7 @@ const { content, position = 'top', delay = 200, class: className, ...attrs } = A
         if (touching) return;
         clearTimeout(timeout);
         timeout = setTimeout(() => {
-          tooltip?.classList.add('visible');
+          open();
         }, delay);
       }
 
@@ -70,7 +83,7 @@ const { content, position = 'top', delay = 200, class: className, ...attrs } = A
         if (e.pointerType !== 'touch') return;
         clearTimeout(timeout);
         clearTimeout(touchTimer);
-        tooltip?.classList.add('visible');
+        open();
         touching = true;
         touchTimer = setTimeout(hide, 1800);
       });

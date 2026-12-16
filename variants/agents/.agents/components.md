@@ -2048,7 +2048,7 @@ Label, hint, error and required marker around a custom control passed in the inp
 import FormField from '@/components/patterns/FormField.astro';
 ---
 
-<div class="grid w-full max-w-sm gap-5">
+<div class="grid w-full max-w-sm grid-cols-1 gap-5">
   <FormField label="Site address" for="subdomain" error="That address is taken. Try another." required>
     <div slot="input" class="border-destructive bg-background focus-within:ring-ring flex h-10 overflow-hidden rounded-lg border text-sm focus-within:ring-2">
       <input id="subdomain" name="subdomain" value="northline" aria-invalid="true" aria-describedby="subdomain-error" class="min-w-0 flex-1 bg-transparent px-3 outline-none" />

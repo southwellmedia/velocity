@@ -45,7 +45,7 @@ const templates = {
 ---
 
 <section
-  class={cn('flex flex-col gap-4', className)}
+  class={cn('flex w-full min-w-0 flex-col gap-4', className)}
   aria-roledescription={t('a11y.carousel')}
   aria-label={label}
   data-carousel
@@ -71,7 +71,7 @@ const templates = {
   }
   <div
     class={cn(
-      'relative grid snap-x snap-mandatory grid-flow-col gap-6 overflow-x-auto overscroll-x-contain scroll-smooth pb-2 motion-reduce:scroll-auto',
+      'relative grid min-w-0 snap-x snap-mandatory grid-flow-col gap-6 overflow-x-auto overscroll-x-contain scroll-smooth pb-2 motion-reduce:scroll-auto',
       '[&>*]:snap-start',
       // The buttons and markers show that it scrolls; without them, keep a thin scrollbar as the cue.
       hideControls ? '[scrollbar-width:thin]' : '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',

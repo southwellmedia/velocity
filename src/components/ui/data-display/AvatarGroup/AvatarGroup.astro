@@ -28,6 +28,13 @@ const {
   ...attrs
 } = Astro.props;
 
+// Smaller faces overlap less, so their initials stay readable.
+const overlap = {
+  xs: '-space-x-1',
+  sm: '-space-x-1.5',
+  md: '-space-x-2',
+  lg: '-space-x-2',
+};
 const visibleAvatars = avatars.slice(0, max);
 const overflowCount = Math.max(0, avatars.length - max);
 
@@ -39,7 +46,7 @@ const overflowSizes = {
 };
 ---
 
-<div class={cn('flex -space-x-2', className)} {...attrs}>
+<div class={cn('flex', overlap[size], className)} {...attrs}>
   {visibleAvatars.map((avatar) => (
     <Avatar
       src={avatar.src}
