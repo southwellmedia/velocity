@@ -1047,6 +1047,7 @@
     /* One line while it fits; never wider than a phone's screen. */
     width: max-content;
     max-width: min(20rem, calc(100vw - 2rem));
+    overflow-wrap: anywhere;
     pointer-events: none;
 
     /* Hidden by default, and out of the layout while hidden, so a tooltip near
